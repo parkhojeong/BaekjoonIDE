@@ -1,6 +1,6 @@
-// End-to-end tests for 문법 검사 / 예제 실행: loads the extension in headless Chromium,
+// End-to-end tests for Check syntax / Run examples: loads the extension in headless Chromium,
 // serves fake BOJ pages (nothing reaches acmicpc.net) and runs every solution under
-// test/cases/ through the 예제 실행 button, as a user would.
+// test/cases/ through the Run examples button, as a user would.
 //
 //   node test/run.mjs [filter]      filter: part of "case/file", e.g. "bfs" or "Main.java"
 //                                   ("completion": what code completion offers,
@@ -43,7 +43,7 @@ function findChromium() {
       if (found) return found;
     }
   }
-  throw new Error('Chromium을 찾지 못했습니다. CHROME_PATH를 지정하거나 `npx playwright install chromium`으로 설치하세요.');
+  throw new Error('Chromium was not found. Set CHROME_PATH or install it with `npx playwright install chromium`.');
 }
 
 // ---- cases
@@ -67,7 +67,7 @@ const cleanupTest = 'cleanup/windows-closed'.includes(filter);
 const completions = COMPLETIONS.filter((c) => `completion/${c.name}`.includes(filter));
 const editorTests = EDITOR.filter((t) => `editor/${t.name}`.includes(filter));
 if (!cases.length && !completions.length && !editorTests.length && !warmFiles.length && !workbookTest && !shortcutTest && !cleanupTest) {
-  console.error(`"${filter}"에 맞는 테스트가 없습니다.`);
+  console.error(`No test matches "${filter}".`);
   process.exit(1);
 }
 
@@ -75,7 +75,7 @@ if (!cases.length && !completions.length && !editorTests.length && !warmFiles.le
 const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 // The submit page gets a real CodeMirror 5 editor (test/vendor/codemirror), as on BOJ.
 const vendored = (file) => readFileSync(join(ROOT, 'test', 'vendor', 'codemirror', file), 'utf8').replaceAll('</script', '<\\/script');
-const SUBMIT = `<!doctype html><html><head><meta charset="utf-8"><title>제출</title><style>${vendored('codemirror.css')}</style></head><body>
+const SUBMIT = `<!doctype html><html><head><meta charset="utf-8"><title>Submit</title><style>${vendored('codemirror.css')}</style></head><body>
 <select id="language" name="language">${Object.values(LANGUAGES).map((l) => `<option>${l}</option>`).join('')}</select>
 <textarea id="source" name="source"></textarea>
 <script>${vendored('codemirror.js')}</script>
@@ -84,7 +84,7 @@ const SUBMIT = `<!doctype html><html><head><meta charset="utf-8"><title>제출</
 </body></html>`;
 const problemPage = (c) => `<!doctype html><html><head><meta charset="utf-8"></head><body>
 <span id="problem_title">${c.name}</span>
-<table id="problem-info"><tr><td>2 초</td><td>128 MB</td></tr></table>
+<table id="problem-info"><tr><td>2 s</td><td>128 MB</td></tr></table>
 <div id="problem-body">
 <section id="description" class="problem-section"><div id="problem_description"><p>${c.name}</p></div></section>
 ${c.examples.map((e, i) => `<pre id="sample-input-${i + 1}">${escapeHtml(e.input)}</pre><pre id="sample-output-${i + 1}">${escapeHtml(e.output)}</pre>`).join('\n')}
@@ -98,20 +98,20 @@ const WARM_CASE = {
   })),
 };
 // A group's workbook list page, for the workbook/ test.
-const GROUP_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>그룹</title></head><body>
-<div class="container"><div class="page-header"><h1>테스트 그룹</h1></div>
-<table><tr><td><a href="/group/workbook/view/7/101">1주차 구현</a></td></tr>
-<tr><td><a href="/group/workbook/view/7/102">2주차 그래프</a></td></tr></table></div></body></html>`;
+const GROUP_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Group</title></head><body>
+<div class="container"><div class="page-header"><h1>Test group</h1></div>
+<table><tr><td><a href="/group/workbook/view/7/101">Week 1 implementation</a></td></tr>
+<tr><td><a href="/group/workbook/view/7/102">Week 2 graphs</a></td></tr></table></div></body></html>`;
 // A public workbook's page (the heading as BOJ writes it), for the workbook/shortcut test.
-const WORKBOOK_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>문제집: 삼성 기출 (baekjoon)</title></head><body>
-<div class="container"><div class="page-header"><h1><span>삼성 기출</span><span class="problem-label"></span></h1></div>
-<table><tr><td>13460</td><td><a href="/problem/13460">구슬 탈출 2</a></td></tr></table></div></body></html>`;
+const WORKBOOK_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Workbook: Past exams (baekjoon)</title></head><body>
+<div class="container"><div class="page-header"><h1><span>Past exams</span><span class="problem-label"></span></h1></div>
+<table><tr><td>13460</td><td><a href="/problem/13460">Marble Escape 2</a></td></tr></table></div></body></html>`;
 const requested = []; // paths of the fake BOJ pages asked for
 function page(url) {
   requested.push(new URL(url).pathname);
   if (new URL(url).pathname === '/group/workbook/7') return GROUP_PAGE;
   if (new URL(url).pathname === '/workbook/view/1152') return WORKBOOK_PAGE;
-  if (new URL(url).pathname === '/workbook/top') return '<!doctype html><html><body><h1>문제집</h1></body></html>';
+  if (new URL(url).pathname === '/workbook/top') return '<!doctype html><html><body><h1>Workbooks</h1></body></html>';
   const m = /^\/(submit|problem)\/(\d+)$/.exec(new URL(url).pathname);
   const c = m && (cases[m[2] - 1000] ?? (m[2] === '999' ? { name: 'completion', examples: [] } : m[2] === '998' ? WARM_CASE : null));
   return c ? (m[1] === 'submit' ? SUBMIT : problemPage(c)) : null;
@@ -139,7 +139,7 @@ for (let i = 0; i < 100 && !target; i++) {
   } catch {}
 }
 if (!target) {
-  console.error('브라우저를 시작하지 못했습니다.');
+  console.error('The browser did not start.');
   finish(1);
 }
 let ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -187,15 +187,15 @@ await enable();
 // ---- run
 const BUTTONS = `[...document.querySelectorAll('#boj-panel-buttons > button')]`;
 const RESULT = `document.querySelector('#boj-panel-buttons').previousElementSibling`;
-const FINISHED = `/예제 \\d+개 중|컴파일 에러|문법 오류|못했습니다|지원합니다/.test(${RESULT}.innerText)`;
+const FINISHED = `/\\d+ of \\d+ examples correct|Compile error|Syntax error|Could not|not found|are supported|no examples to run/.test(${RESULT}.innerText)`;
 
 async function run(solution) {
   const language = Object.values(LANGUAGES).indexOf(LANGUAGES[solution.file]);
   await evaluate(`document.querySelector('#language').selectedIndex = ${language}`);
   await evaluate(`document.querySelector('.CodeMirror').CodeMirror.setValue(${JSON.stringify(solution.code)})`);
   await evaluate(`${RESULT}.replaceChildren()`);
-  await evaluate(`${BUTTONS}.find((b) => b.textContent.includes('예제 실행')).click()`);
-  if (!await until(FINISHED, 120000)) return '(2분 안에 끝나지 않음)';
+  await evaluate(`${BUTTONS}.find((b) => b.textContent.includes('Run examples')).click()`);
+  if (!await until(FINISHED, 120000)) return '(did not finish within 2 minutes)';
   return evaluate(`${RESULT}.innerText`);
 }
 
@@ -205,7 +205,7 @@ for (const [i, c] of cases.entries()) {
   await send('Page.navigate', { url: `https://www.acmicpc.net/submit/${1000 + i}` });
   // Ready once the problem (and with it the examples) has loaded into the panel.
   if (!await until(`document.querySelector('#boj-problem-panel h2') && ${BUTTONS}.length`, 30000)) {
-    console.log(`✗ ${c.name}: 제출 페이지에 확장이 뜨지 않음`);
+    console.log(`✗ ${c.name}: the extension did not appear on the submit page`);
     failed += c.solutions.length;
     total += c.solutions.length;
     continue;
@@ -213,14 +213,14 @@ for (const [i, c] of cases.entries()) {
   for (const solution of c.solutions) {
     const started = Date.now();
     let result;
-    try { result = await run(solution); } catch (e) { result = `(테스트 오류) ${e.message}`; }
+    try { result = await run(solution); } catch (e) { result = `(test error) ${e.message}`; }
     const n = c.examples.length;
-    const ok = c.expect ? c.expect.test(result) : result.includes(`예제 ${n}개 중 ${n}개 맞음`);
+    const ok = c.expect ? c.expect.test(result) : result.includes(`${n} of ${n} examples correct`);
     total++;
     console.log(`${ok ? '✓' : '✗'} ${c.name}/${solution.file} (${((Date.now() - started) / 1000).toFixed(1)}s)`);
     if (!ok) {
       failed++;
-      if (c.expect) console.log(`    기대: /${c.expect.source}/`);
+      if (c.expect) console.log(`    expected: /${c.expect.source}/`);
       console.log(result.split('\n').filter((l) => l.trim()).slice(0, 40).map((l) => `    ${l}`).join('\n'));
     }
   }
@@ -233,7 +233,7 @@ if (warmFiles.length) {
   await until(`document.querySelector('#boj-problem-panel h2') && ${BUTTONS}.length`, 30000);
   await sleep(500);
   await evaluate(`window.sawLoading = false; new MutationObserver(() => {
-    if (/불러오는 중/.test(${RESULT}.innerText)) window.sawLoading = ${RESULT}.innerText.slice(0, 80);
+    if (/Loading the runtime/.test(${RESULT}.innerText)) window.sawLoading = ${RESULT}.innerText.slice(0, 80);
   }).observe(document.body, { childList: true, subtree: true, characterData: true })`);
   for (const file of warmFiles) {
     const solution = { file, code: readFileSync(join(WARM_DIR, file), 'utf8') };
@@ -249,12 +249,12 @@ if (warmFiles.length) {
       await sleep(8000);
     }
     const sawLoading = await evaluate('window.sawLoading');
-    const correct = (await evaluate(`${RESULT}.innerText`)).includes('예제 2개 중 2개 맞음');
-    const ok = !sawLoading && correct && first.includes('예제 2개 중 2개 맞음');
-    console.log(`${ok ? '✓' : '✗'} warm/${file} (다시 실행: ${times.map((t) => `${(t / 1000).toFixed(1)}s`).join(', ')})`);
+    const correct = (await evaluate(`${RESULT}.innerText`)).includes('2 of 2 examples correct');
+    const ok = !sawLoading && correct && first.includes('2 of 2 examples correct');
+    console.log(`${ok ? '✓' : '✗'} warm/${file} (rerun: ${times.map((t) => `${(t / 1000).toFixed(1)}s`).join(', ')})`);
     if (!ok) {
       failed++;
-      console.log(!first.includes('예제 2개 중 2개 맞음') ? `    첫 실행 실패: ${first.slice(0, 120)}` : correct ? `    다시 실행할 때 "실행 환경을 불러오는 중" 메시지가 떴음: ${sawLoading}` : '    예제를 맞히지 못함');
+      console.log(!first.includes('2 of 2 examples correct') ? `    the first run failed: ${first.slice(0, 120)}` : correct ? `    the "Loading the runtime" message appeared on a rerun: ${sawLoading}` : '    the examples were not solved');
     }
   }
 }
@@ -284,18 +284,18 @@ if (completions.length) {
       };
       document.addEventListener('boj-panel-complete-result', onResult);
       document.dispatchEvent(new CustomEvent('boj-panel-complete-request', { detail: ${JSON.stringify(detail)} }));
-      setTimeout(() => resolve('(1분 안에 답이 없음)'), 60000);
+      setTimeout(() => resolve('(no answer within 1 minute)'), 60000);
     })`);
     const problems = [];
     if (c.expect === null) {
-      if (names !== null) problems.push(`완성이 없어야 하는데 나옴: ${JSON.stringify(names).slice(0, 200)}`);
+      if (names !== null) problems.push(`expected no completion, got: ${JSON.stringify(names).slice(0, 200)}`);
     } else if (!Array.isArray(names)) {
-      problems.push(`완성 목록이 없음: ${names}`);
+      problems.push(`no completion list: ${names}`);
     } else {
-      for (const name of c.expect) if (!names.includes(name)) problems.push(`없음: ${name}`);
-      for (const name of c.absent ?? []) if (names.includes(name)) problems.push(`나오면 안 됨: ${name}`);
-      if (c.first && names[0] !== c.first) problems.push(`첫 항목이 ${c.first}가 아니라 ${names[0]}`);
-      if (problems.length) problems.push(`목록: ${names.slice(0, 30).join(' ')}`);
+      for (const name of c.expect) if (!names.includes(name)) problems.push(`missing: ${name}`);
+      for (const name of c.absent ?? []) if (names.includes(name)) problems.push(`must not appear: ${name}`);
+      if (c.first && names[0] !== c.first) problems.push(`the first item is ${names[0]}, not ${c.first}`);
+      if (problems.length) problems.push(`list: ${names.slice(0, 30).join(' ')}`);
     }
     total++;
     console.log(`${problems.length ? '✗' : '✓'} completion/${c.name} (${((Date.now() - started) / 1000).toFixed(1)}s)`);
@@ -345,9 +345,9 @@ if (editorTests.length) {
         return { names: rows.map(name), selected: name(rows.find((row) => row.style.background)) }; })()`);
     },
     lastLine: () => evaluate(`${CM}.getLine(${CM}.lastLine())`),
-    toggle: () => evaluate(`${BUTTONS}.find((b) => b.textContent.startsWith('자동완성')).click()`).then(() => sleep(400)),
-    toggleLabel: () => evaluate(`${BUTTONS}.find((b) => b.textContent.startsWith('자동완성')).firstChild.textContent`),
-    toggleVisible: () => evaluate(`${BUTTONS}.find((b) => b.textContent.startsWith('자동완성')).style.display !== 'none'`),
+    toggle: () => evaluate(`${BUTTONS}.find((b) => b.textContent.startsWith('Autocomplete')).click()`).then(() => sleep(400)),
+    toggleLabel: () => evaluate(`${BUTTONS}.find((b) => b.textContent.startsWith('Autocomplete')).firstChild.textContent`),
+    toggleVisible: () => evaluate(`${BUTTONS}.find((b) => b.textContent.startsWith('Autocomplete')).style.display !== 'none'`),
   };
   for (const test of editorTests) {
     const started = Date.now();
@@ -356,7 +356,7 @@ if (editorTests.length) {
       await tools.language('C++17');
       await test.run(tools, (ok, message) => { if (!ok) problem ??= message; });
     } catch (e) {
-      problem = `(테스트 오류) ${e.message}`;
+      problem = `(test error) ${e.message}`;
     }
     total++;
     console.log(`${problem ? '✗' : '✓'} editor/${test.name} (${((Date.now() - started) / 1000).toFixed(1)}s)`);
@@ -367,24 +367,24 @@ if (editorTests.length) {
   }
 }
 
-// ---- 문제집 window: the group's workbook names only, without reading the workbooks themselves
+// ---- Workbooks window: the group's workbook names only, without reading the workbooks themselves
 if (workbookTest) {
   total++;
   let problem = null;
   try {
     await send('Page.navigate', { url: 'https://www.acmicpc.net/group/workbook/7' }); // registers the group
-    const TOGGLE = `[...document.querySelectorAll('button')].find((b) => b.textContent.includes('문제집'))`;
-    if (!await until(TOGGLE, 15000)) throw new Error('📚 문제집 버튼이 없음');
+    const TOGGLE = `[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Workbooks'))`;
+    if (!await until(TOGGLE, 15000)) throw new Error('the 📚 Workbooks button is missing');
     await sleep(300);
     requested.length = 0;
     await evaluate(`${TOGGLE}.click()`);
     const LINKS = `[...document.querySelectorAll('a[href*="/group/workbook/view/"]')].filter((a) => !a.closest('table'))`;
-    if (!await until(`${LINKS}.length === 2`, 15000)) throw new Error('문제집 이름 2개가 창에 떠야 함');
+    if (!await until(`${LINKS}.length === 2`, 15000)) throw new Error('the window must list the two workbook names');
     const names = await evaluate(`${LINKS}.map((a) => a.textContent + ' ' + a.getAttribute('href')).join(' | ')`);
-    if (names !== '1주차 구현 /group/workbook/view/7/101 | 2주차 그래프 /group/workbook/view/7/102') throw new Error(`이름·링크가 다름: ${names}`);
-    if (!await evaluate(`document.body.innerText.includes('테스트 그룹')`)) throw new Error('그룹 이름이 떠야 함');
+    if (names !== 'Week 1 implementation /group/workbook/view/7/101 | Week 2 graphs /group/workbook/view/7/102') throw new Error(`wrong names or links: ${names}`);
+    if (!await evaluate(`document.body.innerText.includes('Test group')`)) throw new Error('the group name must be shown');
     await sleep(1500);
-    if (requested.join() !== '/group/workbook/7') throw new Error(`그룹 목록 페이지만 요청해야 함: ${requested.join(', ')}`);
+    if (requested.join() !== '/group/workbook/7') throw new Error(`only the group's list page may be requested: ${requested.join(', ')}`);
   } catch (e) {
     problem = e.message;
   }
@@ -395,7 +395,7 @@ if (workbookTest) {
   }
 }
 
-// ---- 문제집 window: a workbook's own page can be kept as a shortcut, apart from the groups
+// ---- Workbooks window: a workbook's own page can be kept as a shortcut, apart from the groups
 if (shortcutTest) {
   total++;
   let problem = null;
@@ -404,25 +404,25 @@ if (shortcutTest) {
   const SHORTCUTS = `[...document.querySelectorAll('a[href="/workbook/view/1152"]')].map((a) => a.textContent).join()`;
   const openWindow = async (url) => {
     await send('Page.navigate', { url });
-    if (!await until(TOGGLE, 15000)) throw new Error('📚 문제집 버튼이 없음');
+    if (!await until(TOGGLE, 15000)) throw new Error('the 📚 Workbooks button is missing');
     await sleep(300);
     await evaluate(`${TOGGLE}.click()`);
-    if (!await until(`document.body.innerText.includes('바로가기')`, 5000)) throw new Error('바로가기 구역이 없음');
+    if (!await until(`document.body.innerText.includes('Shortcuts')`, 5000)) throw new Error('the Shortcuts section is missing');
   };
   try {
     await openWindow('https://www.acmicpc.net/workbook/view/1152');
-    if (await evaluate(SHORTCUTS)) throw new Error('추가하기 전에는 바로가기가 없어야 함');
+    if (await evaluate(SHORTCUTS)) throw new Error('there must be no shortcut before adding one');
     requested.length = 0;
-    await evaluate(`${button('＋ 이 문제집 추가: 삼성 기출')}.click()`);
-    if (!await until(`${SHORTCUTS} === '삼성 기출'`, 5000)) throw new Error(`추가하면 이름이 떠야 함: ${await evaluate(SHORTCUTS)}`);
-    if (!await until(`!!${button('✓ 추가됨')}`, 5000)) throw new Error('추가한 뒤에는 "추가됨"으로 바뀌어야 함');
-    if (requested.length) throw new Error(`추가할 때 BOJ에 요청하면 안 됨: ${requested.join(', ')}`);
+    await evaluate(`${button('＋ Add this workbook: Past exams')}.click()`);
+    if (!await until(`${SHORTCUTS} === 'Past exams'`, 5000)) throw new Error(`the name must appear once added: ${await evaluate(SHORTCUTS)}`);
+    if (!await until(`!!${button('✓ Added')}`, 5000)) throw new Error('the button must say "Added" afterwards');
+    if (requested.length) throw new Error(`adding must not ask BOJ for anything: ${requested.join(', ')}`);
     // Another page: the shortcut is listed, and there is nothing to add here.
     await openWindow('https://www.acmicpc.net/workbook/top');
-    if (await evaluate(SHORTCUTS) !== '삼성 기출') throw new Error('다른 페이지에서도 바로가기가 떠야 함');
-    if (await evaluate(`!!${button('이 문제집 추가')}`)) throw new Error('문제집 페이지가 아니면 추가 버튼이 없어야 함');
+    if (await evaluate(SHORTCUTS) !== 'Past exams') throw new Error('the shortcut must be listed on other pages too');
+    if (await evaluate(`!!${button('Add this workbook')}`)) throw new Error('there must be no add button off a workbook page');
     await evaluate(`${button('✕')}.click()`);
-    if (!await until(`${SHORTCUTS} === ''`, 5000)) throw new Error('✕로 빠져야 함');
+    if (!await until(`${SHORTCUTS} === ''`, 5000)) throw new Error('✕ must remove it');
   } catch (e) {
     problem = e.message;
   }
@@ -451,11 +451,11 @@ if (cleanupTest) {
   };
   try {
     await open();
-    if (!(await run(solution)).includes('예제 2개 중 2개 맞음')) throw new Error('닫기 전 실행 실패');
-    if (!await offscreenOpen()) throw new Error('실행 뒤에는 실행 환경(오프스크린 문서)이 떠 있어야 함');
+    if (!(await run(solution)).includes('2 of 2 examples correct')) throw new Error('the run before closing failed');
+    if (!await offscreenOpen()) throw new Error('the runtime (offscreen document) must be up after a run');
     // Close every window.
     for (const t of (await targets()).filter((x) => x.type === 'page')) await fetch(`http://127.0.0.1:${port}/json/close/${t.id}`);
-    if (!await waitFor(async () => !await offscreenOpen(), 10000)) throw new Error('창을 모두 닫았는데 실행 환경이 남아 있음');
+    if (!await waitFor(async () => !await offscreenOpen(), 10000)) throw new Error('the runtime is still up after every window was closed');
     // A new window: everything works again.
     const page = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
     ws = new WebSocket(page.webSocketDebuggerUrl);
@@ -463,8 +463,8 @@ if (cleanupTest) {
     await enable();
     await open();
     const again = await run(solution);
-    if (!again.includes('예제 2개 중 2개 맞음')) throw new Error(`다시 연 창에서 실행 실패: ${again.slice(0, 120)}`);
-    if (!await offscreenOpen()) throw new Error('다시 실행하면 실행 환경이 다시 떠야 함');
+    if (!again.includes('2 of 2 examples correct')) throw new Error(`the run in the reopened window failed: ${again.slice(0, 120)}`);
+    if (!await offscreenOpen()) throw new Error('the runtime must come back on the next run');
   } catch (e) {
     problem = e.message;
   }
@@ -474,5 +474,5 @@ if (cleanupTest) {
     console.log(`    ${problem}`);
   }
 }
-console.log(`\n${total - failed} / ${total} 통과`);
+console.log(`\n${total - failed} / ${total} passed`);
 finish(failed ? 1 : 0);

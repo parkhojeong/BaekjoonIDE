@@ -1,62 +1,63 @@
-# 구조
+# Structure
 
-빌드 과정 없이 그대로 로드합니다. 콘텐츠 스크립트는 모듈 하나가 파일 하나이고, 전역 네임스페이스 `BOJ`에 자신을 등록합니다. 로드 순서는 `manifest.json`에 적힌 순서입니다.
+The extension is loaded as it is, without a build step. Each content-script module is one file and registers itself on the global namespace `BOJ`. The load order is the order in `manifest.json`.
 
 ```
 manifest.json
 src/
-  shared/templates.js        코드 템플릿 기본값·불러오기 (제출 페이지와 설정이 함께 사용)
-  background/                서비스 워커: 요청을 오프스크린 문서로 전달
-  offscreen/                 컴파일·실행 (오프스크린 문서와 Worker)
-    offscreen.js               요청 분기
-    compiler.js                clang Worker 관리        → clang-worker.js
-    runner.js                  예제별 실행·시간 초과     → run-worker.js (C / C++), python-worker.js (Python),
-                                                         java-compile-worker.js · java-run-worker.js (Java)
-    java-complete.js           Java 자동완성 (클래스 정보와 소스에서 타입 추적)
-    python-completer.js        Python 자동완성 Worker 관리  → python-complete-worker.js, python/complete.py (분석)
-    java-rewrite.js            Java 소스를 실행 환경에 맞게 바꾸기  + java/ (대체 클래스: 입출력, Scanner, 서식)
-    dwarf-lines.js             DWARF 줄 정보 읽기
-    stack-trace.js             런타임 에러 스택 → 소스 줄
-  options/                   설정 팝업 (다크모드, 템플릿 편집)
+  shared/templates.js        code template defaults and loading (used by the submit page and the settings)
+  background/                service worker: forwards requests to the offscreen document
+  offscreen/                 compiling and running (the offscreen document and its Workers)
+    offscreen.js               request routing
+    compiler.js                the clang Worker         → clang-worker.js
+    runner.js                  one run per example, time limit, spare Workers
+                                 → run-worker.js (C / C++), python-worker.js (Python),
+                                   java-compile-worker.js · java-run-worker.js (Java)
+    java-complete.js           Java autocomplete (types followed from class data and the source)
+    python-completer.js        the Python autocomplete Worker  → python-complete-worker.js, python/complete.py (analysis)
+    java-rewrite.js            rewrites Java source for this runtime  + java/ (replacement classes: I/O, Scanner, formatting)
+    dwarf-lines.js             reads DWARF line tables
+    stack-trace.js             runtime error stack → source lines
+  options/                   settings popup (dark mode, autocomplete, templates)
   content/
-    dark-mode.js             다크모드
-    common/dom.js            DOM 도우미, BOJ 네임스페이스
-    common/problem-cache.js  문제 페이지 저장소 (최근 100문제, 제출 페이지에서 BOJ에 묻지 않고 씀)
-    problem/save.js          문제 페이지: 열 때 문제를 저장
-    submit/                  제출 페이지
-      problem.js               문제 번호, 문제 페이지·예제 불러오기 (저장된 것 먼저)
-      page-bridge.js           페이지 월드(src/page)와 주고받는 이벤트
-      language.js              선택한 제출 언어
-      problem-panel.js         문제 패널             + problem-language.js (언어 전환)
-      toolbar.js               오른쪽 아래 버튼 줄·단축키
-      result-box.js            결과 상자             + diagnostics.js (컴파일러 출력)
-      code-job.js              컴파일러를 쓰는 버튼의 공통 흐름
-      syntax-check.js          문법 검사
-      example-run.js           예제 실행·채점        + run-report.js (결과 표시)
-      custom-tests.js          추가 예제 저장        + custom-tests-editor.js (편집 창)
-      draft-store.js           임시저장 저장소       + draft-menu.js (목록·미리보기)
-      code-template.js         템플릿 버튼
-      drafts.js                열 때 복원, 자동 저장, 실행 스냅샷
-      toast.js                 알림
-      autocomplete.js          자동완성 요청 전달 (C / C++ / Java / Python), 켬/끔 버튼
-    workbook/                문제집 창 (모든 페이지): 그룹별 문제집 이름 목록
-      store.js, groups.js      저장소, 그룹 목록
-      shortcuts.js             직접 추가한 문제집 바로가기
-      sources.js               그룹의 문제집 목록 페이지 읽기
-      widgets.js, panel.js     화면
-  page/                      페이지 월드(MAIN)에서 도는 스크립트
+    dark-mode.js             dark mode
+    common/dom.js            DOM helpers, the BOJ namespace
+    common/problem-cache.js  stored problem pages (the last 100; lets the submit page skip asking BOJ)
+    problem/save.js          problem page: stores the problem when it is opened
+    submit/                  submit page
+      problem.js               problem number, loading the problem page and examples (stored copy first)
+      page-bridge.js           events exchanged with the page world (src/page)
+      language.js              the selected submit language
+      problem-panel.js         problem panel             + problem-language.js (language switch)
+      toolbar.js               the button row at the bottom right, shortcuts
+      result-box.js            result box                + diagnostics.js (compiler output)
+      code-job.js              shared flow of the buttons that use a compiler
+      syntax-check.js          Check syntax
+      example-run.js           Run examples, verdicts    + run-report.js (showing results)
+      custom-tests.js          your own examples         + custom-tests-editor.js (the editing window)
+      draft-store.js           draft storage             + draft-menu.js (list and preview)
+      code-template.js         Template button
+      drafts.js                restore on open, autosave, run snapshots
+      toast.js                 notices
+      autocomplete.js          forwards completion requests (C / C++ / Java / Python), on/off button
+    workbook/                Workbooks window (every page): workbook names per group, shortcuts
+      store.js, groups.js      storage, the list of groups
+      shortcuts.js             workbooks added by hand
+      sources.js               reads a group's workbook list page
+      widgets.js, panel.js     the window
+  page/                      scripts that run in the page world (MAIN)
     mathjax.js, editor.js, comment-toggle.js
-    autocomplete.js            자동완성 목록 (편집기에서 열고 고르기)
+    autocomplete.js            the completion list (opening it in the editor, choosing)
 test/
-  run.mjs                    예제 실행 종단 테스트 (헤드리스 Chromium + 가짜 BOJ 페이지)
-  cases/<이름>/              문제 유형별 예제(N.in, N.out)와 언어별 풀이
-  completions.mjs            자동완성 케이스 (어디서 무엇이 나와야 하는지)
-  editor.mjs                 편집기에 입력해 자동완성 목록·토글 확인
-  vendor/codemirror/         테스트 페이지용 CodeMirror 5
-licenses/                    서드파티 라이선스 전문 (THIRD_PARTY_NOTICES.md의 표와 짝)
-icons/                       아이콘 (icon.svg → scripts/render-icons.mjs → PNG)
-scripts/package.sh           스토어에 올릴 zip 만들기
-clang/, vendor/              서드파티
+  run.mjs                    end-to-end tests (headless Chromium + fake BOJ pages)
+  cases/<name>/              examples (N.in, N.out) and solutions per kind of problem
+  completions.mjs            completion cases (what must be offered where)
+  editor.mjs                 typing into the editor: completion list, toggle
+  vendor/codemirror/         CodeMirror 5 for the test page
+licenses/                    third-party license texts (listed in THIRD_PARTY_NOTICES.md)
+icons/                       icons (icon.svg → scripts/render-icons.mjs → PNG)
+scripts/package.sh           builds the zip for the store
+clang/, vendor/              third-party software
 ```
 
-`clang/`과 `vendor/`의 출처와 라이선스는 [README](../README.md#서드파티)에 있습니다.
+Where `clang/` and `vendor/` come from, and their licenses, is in the [README](../README.md#third-party-software).

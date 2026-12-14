@@ -17,7 +17,7 @@ BOJ.resultBox = (() => {
     width: '24px', height: '24px', padding: '0', lineHeight: '22px', textAlign: 'center',
     border: '1px solid #bbb', borderRadius: '4px', background: '#fff', color: '#555',
     cursor: 'pointer', font: '14px sans-serif',
-  }, { textContent: '✕', title: '닫기 (Esc)', onclick: hide });
+  }, { textContent: '✕', title: 'Close (Esc)', onclick: hide });
 
   const show = (nodes) => {
     result.replaceChildren(close, ...nodes);

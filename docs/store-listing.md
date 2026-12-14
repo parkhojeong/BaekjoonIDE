@@ -1,79 +1,79 @@
-# 크롬 웹 스토어 등록 자료
+# Chrome Web Store listing
 
-개발자 대시보드(https://chrome.google.com/webstore/devconsole)에 그대로 옮겨 적을 내용입니다.
+What to enter in the developer dashboard (https://chrome.google.com/webstore/devconsole).
 
-## 패키지
-
-```
-sh scripts/package.sh        # dist/bojx-<버전>.zip
-EXTENSION_DIR=<zip을 푼 폴더> node test/run.mjs   # 패키지 그대로 테스트
-```
-
-다시 올릴 때마다 `manifest.json`의 `version`을 올려야 합니다.
-
-## 스토어 등록정보
-
-- **이름**: bojx - 백준 제출 도우미 (manifest의 `name`)
-- **요약** (132자 이내, manifest의 `description`): 백준 제출 페이지 문제 패널, C/C++/Python/Java 문법 검사·예제 실행, 임시저장, 템플릿, 자동완성, 그룹 문제집 목록, 다크모드.
-- **카테고리**: 개발자 도구
-- **언어**: 한국어
-
-**상세 설명**
+## Package
 
 ```
-백준 온라인 저지(acmicpc.net) 제출 페이지에서 문제를 보면서 코드를 쓰고, 제출하기 전에 브라우저 안에서 바로 검사하고 실행해 볼 수 있습니다.
-
-■ 문제 보기
-· 제출 페이지 왼쪽에 문제를 띄웁니다 (한국어 / English 전환).
-
-■ 검사·실행 (C, C++, Python 3 / PyPy3, Java)
-· 문법 검사: 에러 줄을 누르면 그 줄로 이동합니다.
-· 예제 실행: 문제의 예제로 실행해 출력을 비교하고, 시간 초과·런타임 에러와 에러가 난 줄을 보여 줍니다.
-· 직접 만든 예제를 문제별로 저장해 함께 실행합니다.
-· 컴파일러와 인터프리터가 확장 안에 들어 있어, 코드는 기기 밖으로 나가지 않습니다.
-
-■ 코드 작성
-· 임시저장: 문제별 자동 저장, 예제 실행 때마다 스냅샷.
-· 템플릿: 언어별 시작 코드 (설정에서 수정).
-· 자동완성: 변수의 타입을 따라가 멤버·메서드를 제안합니다.
-· 주석 토글.
-
-■ 사이트 전체
-· 문제집 창: 그룹별 문제집 목록과 직접 추가한 문제집 바로가기.
-· 다크모드.
-
-■ 알아 둘 점
-· 검사·실행은 BOJ 채점 서버가 아니라 브라우저 안의 WebAssembly 환경에서 돌아갑니다. 실행 시간과 일부 동작이 실제 채점과 다를 수 있습니다.
-· 백준 온라인 저지의 공식 확장이 아닙니다.
-· 소스: https://github.com/parkhojeong/boj-extension
+sh scripts/package.sh        # dist/bojx-<version>.zip
+EXTENSION_DIR=<folder the zip was unpacked to> node test/run.mjs   # test the package as it is
 ```
 
-## 그래픽
+Every new upload needs a higher `version` in `manifest.json`.
 
-- **아이콘** 128×128: `icons/icon-128.png` (원본 `icons/icon.svg`, `node scripts/render-icons.mjs`로 다시 만듦)
-- **스크린샷**: `docs/store/1-example-run.png` (1280×800, 제출 페이지에서 문제 패널과 예제 실행 결과). 1~5장까지 올릴 수 있고 한 장이면 됩니다.
-- 작은 프로모션 타일 440×280 (선택)
+## Store listing
 
-## 개인정보 탭
+- **Name**: bojx - Baekjoon Submit Helper (`name` in the manifest)
+- **Summary** (at most 132 characters, `description` in the manifest): Baekjoon (acmicpc.net) submit page: problem panel, run examples and check syntax for C/C++/Python/Java, drafts, autocomplete.
+- **Category**: Developer Tools
+- **Language**: English
 
-- **단일 목적**: 백준 온라인 저지(acmicpc.net)에서 문제를 푸는 과정을 돕습니다: 제출 페이지에서 문제 보기, 코드 검사·예제 실행·작성 보조, 문제집 목록 바로가기, 다크모드.
-- **권한 사유**
-  - `storage`: 임시저장한 코드, 직접 추가한 예제, 최근 본 문제, 문제집 목록, 설정(다크모드·자동완성·템플릿)을 브라우저에 저장합니다.
-  - `offscreen`: C/C++·Python·Java 컴파일러와 사용자의 프로그램을 Web Worker에서 실행합니다. 서비스 워커는 Worker를 만들 수 없어 오프스크린 문서가 필요합니다.
-  - 호스트 권한(콘텐츠 스크립트 `acmicpc.net`): 제출 페이지에 문제 패널과 버튼을 넣고, 사이트에 다크모드와 문제집 창을 표시합니다. 다른 사이트에서는 동작하지 않습니다.
-- **원격 코드**: 사용하지 않음. 모든 스크립트와 WebAssembly가 패키지에 들어 있습니다 (CSP의 `wasm-unsafe-eval`은 패키지 안의 WebAssembly를 실행하기 위한 것).
-- **데이터 사용**: 수집하는 사용자 데이터 없음 (모든 항목 체크 해제). 세 가지 확인 항목(판매 안 함, 목적 외 사용 안 함, 신용 평가에 사용 안 함)에 동의.
-- **개인정보처리방침 URL**: https://github.com/parkhojeong/boj-extension/blob/main/docs/privacy.md
+**Description**
 
-## 심사에서 걸릴 수 있는 점
+```
+On the submit page of Baekjoon Online Judge (acmicpc.net), write code next to the problem, then check it and run it inside the browser before you submit.
 
-- 패키지가 큽니다 (약 36MB, 풀면 약 120MB: clang이 대부분). 제한(2GB) 안이지만 심사가 오래 걸릴 수 있습니다.
-- `vendor/pyodide/pyodide.mjs`에 Pyodide 기본 CDN 주소 문자열이 남아 있습니다. 확장은 항상 패키지 안의 파일을 쓰도록 지정하므로 그 주소로 요청하지 않습니다. 질문을 받으면 이렇게 답하면 됩니다.
-- 이름에 "백준"이 들어갑니다. 상세 설명에 비공식임을 적어 두었습니다.
+■ Reading the problem
+· The problem is shown on the left of the submit page (Korean / English).
 
-## 등록 절차
+■ Checking and running (C, C++, Python 3 / PyPy3, Java)
+· Check syntax: click an error line to jump to it.
+· Run examples: runs the problem's examples and compares the output; shows time limit exceeded, runtime errors and the line they happened on.
+· Your own examples, saved per problem, run together with the problem's.
+· The compilers and interpreters are part of the extension, so your code never leaves your device.
 
-1. 개발자 계정 등록 (최초 1회 등록비 5달러, 2단계 인증 필요).
-2. 새 항목 → `dist/bojx-<버전>.zip` 업로드.
-3. 위 내용으로 스토어 등록정보·개인정보 탭 작성, 스크린샷 업로드.
-4. 배포 범위(공개 / 일부 공개) 선택 후 심사 제출.
+■ Writing code
+· Drafts: saved automatically per problem, with a snapshot on every example run.
+· Templates: starting code per language (edit them in the settings).
+· Autocomplete: follows the types of your variables to suggest members and methods.
+· Toggle comment.
+
+■ On every page
+· Workbooks window: each group's workbooks, and shortcuts to workbooks you add yourself.
+· Dark mode.
+
+■ Good to know
+· Checking and running happen in a WebAssembly runtime inside the browser, not on BOJ's judge. Run times and some behavior can differ from the real judging.
+· This is not an official extension of Baekjoon Online Judge.
+· Source: https://github.com/parkhojeong/boj-extension
+```
+
+## Graphics
+
+- **Icon** 128×128: `icons/icon-128.png` (source `icons/icon.svg`, rendered again with `node scripts/render-icons.mjs`)
+- **Screenshot**: `docs/store/1-example-run.png` (1280×800, the submit page with the problem panel and an example-run result). Between one and five can be uploaded; one is enough.
+- Small promo tile 440×280 (optional)
+
+## Privacy tab
+
+- **Single purpose**: helps with solving problems on Baekjoon Online Judge (acmicpc.net): reading the problem on the submit page, checking and running code and help with writing it, shortcuts to workbooks, dark mode.
+- **Permission justifications**
+  - `storage`: stores drafts of your code, your own examples, recently viewed problems, the workbook lists and the settings (dark mode, autocomplete, templates) in the browser.
+  - `offscreen`: runs the C / C++, Python and Java compilers and the user's programs in Web Workers. A service worker cannot create Workers, so an offscreen document is needed.
+  - Host access (content scripts on `acmicpc.net`): adds the problem panel and buttons to the submit page, and shows dark mode and the Workbooks window on the site. It does nothing on other sites.
+- **Remote code**: none. Every script and WebAssembly module is in the package (`wasm-unsafe-eval` in the CSP is for running the bundled WebAssembly).
+- **Data usage**: no user data is collected (leave every box unchecked). Agree to the three statements (not sold, not used for unrelated purposes, not used for creditworthiness).
+- **Privacy policy URL**: https://github.com/parkhojeong/boj-extension/blob/main/docs/privacy.md
+
+## What a review may ask about
+
+- The package is large (about 36 MB, about 120 MB unpacked, mostly clang). That is within the limit (2 GB), but the review may take longer.
+- `vendor/pyodide/pyodide.mjs` still contains the address of Pyodide's default CDN as a string. The extension always tells Pyodide to use the files in the package, so no request goes to that address. That is the answer if asked.
+- The name contains "Baekjoon". The description says the extension is not official.
+
+## Steps
+
+1. Register a developer account (a one-time fee; two-step verification is required).
+2. New item → upload `dist/bojx-<version>.zip`.
+3. Fill in the store listing and the privacy tab from this page, and upload the screenshot.
+4. Choose the visibility (public / unlisted) and submit for review.

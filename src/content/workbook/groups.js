@@ -1,4 +1,4 @@
-// The groups shown in the 문제집 window. A group is registered automatically when one of
+// The groups shown in the Workbooks window. A group is registered automatically when one of
 // its /group/... pages is visited, or added by number/URL in the window.
 BOJ.workbook.groups = (() => {
   const { get, set } = BOJ.workbook;
@@ -9,7 +9,7 @@ BOJ.workbook.groups = (() => {
     const gid = location.pathname.match(/^\/group\/(?:[a-z]+\/)*(\d+)(?:\/|$)/)?.[1];
     if (!gid) return;
     const name = document.querySelector('.page-header h1, .page-header h3')?.textContent.trim()
-      || document.title.replace(/\s*[-|].*$/, '').trim() || `그룹 ${gid}`;
+      || document.title.replace(/\s*[-|].*$/, '').trim() || `Group ${gid}`;
     const groups = await all();
     groups[gid] = { ...groups[gid], gid, name, addedAt: groups[gid]?.addedAt ?? Date.now() };
     await set('groups', groups);
@@ -24,7 +24,7 @@ BOJ.workbook.groups = (() => {
     },
     async add(gid) {
       const groups = await all();
-      groups[gid] ??= { gid, name: `그룹 ${gid}`, addedAt: Date.now() };
+      groups[gid] ??= { gid, name: `Group ${gid}`, addedAt: Date.now() };
       await set('groups', groups);
     },
     async remove(gid) {

@@ -1,11 +1,11 @@
-// Language switch (한국어 / English ...) for the problem panel.
+// Language switch (Korean / English ...) for the problem panel.
 //
 // Multilingual problems (e.g. Korean + English original) ship every version as base64
 // JSON in #problem-lang-base64. Rebuild the problem page's switcher from it. The chosen
 // language is remembered for every problem in chrome.storage.local "problemLang".
 BOJ.problemLanguage = (() => {
   const { el } = BOJ.dom;
-  const NAMES = { Korean: '한국어', English: 'English' };
+  const NAMES = { Korean: 'Korean', English: 'English' };
 
   // doc: the fetched problem page; bodyEl: its #problem-body copied into the panel;
   // link: the title link; the switch is inserted after `title`.
@@ -27,7 +27,7 @@ BOJ.problemLanguage = (() => {
     const markRemembered = (tcode) => buttons.forEach((b, i) => {
       const remembered = langs[i].problem_lang_tcode === tcode;
       b.textContent = `${remembered ? '📌 ' : ''}${nameOf(langs[i])}`;
-      b.title = remembered ? '기억된 언어: 다른 문제도 이 언어로 열려요' : '누르면 이 언어로 보고, 기억해요';
+      b.title = remembered ? 'Remembered language: other problems open in it too' : 'Click to read in this language and remember it';
     });
     const highlight = (index) => buttons.forEach((b, i) => {
       b.style.background = i === index ? '#0076c0' : '#fff';
@@ -55,7 +55,7 @@ BOJ.problemLanguage = (() => {
       for (const [key, value] of Object.entries(lang)) {
         if (typeof value !== 'string' || value.length === 0) continue;
         if (key === 'title') {
-          link.textContent = `${BOJ.problem.id}번: ${value}`;
+          link.textContent = `#${BOJ.problem.id}: ${value}`;
           continue;
         }
         const target = bodyEl.querySelector(`#problem_${key}`);

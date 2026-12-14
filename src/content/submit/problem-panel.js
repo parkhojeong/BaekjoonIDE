@@ -13,7 +13,7 @@
     position: 'fixed', top: 0, left: 0, width: WIDTH, height: '100vh',
     overflowY: 'auto', boxSizing: 'border-box', padding: '16px 20px',
     borderRight: '1px solid #ccc', background: '#fff', zIndex: 99999,
-  }, { id: 'boj-problem-panel', textContent: '문제를 불러오는 중…' });
+  }, { id: 'boj-problem-panel', textContent: 'Loading the problem…' });
 
   const toggle = el('button', {
     position: 'fixed', top: '16px', zIndex: 100000,
@@ -24,7 +24,7 @@
   const setOpen = (open) => {
     panel.style.display = open ? 'block' : 'none';
     document.body.style.marginLeft = open ? WIDTH : '';
-    toggle.textContent = open ? '문제 숨기기' : '문제 보기';
+    toggle.textContent = open ? 'Hide problem' : 'Show problem';
     // Open: pin to the panel's top-right corner. Closed: screen's top-left.
     toggle.style.left = open ? WIDTH : '16px';
     toggle.style.transform = open ? 'translateX(calc(-100% - 16px))' : '';
@@ -50,13 +50,13 @@
       if (!ok) throw new Error(`HTTP ${status}`);
 
       const body = doc.getElementById('problem-body');
-      if (!body) throw new Error('문제 본문(#problem-body)을 찾지 못했습니다');
+      if (!body) throw new Error('the problem text (#problem-body) was not found');
 
       const title = el('h2', { paddingRight: '110px' }); // keep clear of the toggle button
       const link = el('a', null, {
         href: `/problem/${id}`,
         target: '_blank',
-        textContent: `${id}번: ${doc.getElementById('problem_title')?.textContent ?? ''}`,
+        textContent: `#${id}: ${doc.getElementById('problem_title')?.textContent ?? ''}`,
       });
       title.append(link, reloadButton(at));
 
@@ -69,8 +69,8 @@
       BOJ.page.typesetPanel();
     } catch (e) {
       failed = true;
-      const open = el('a', null, { href: `/problem/${id}`, target: '_blank', textContent: '문제 페이지 열기' });
-      panel.replaceChildren(`문제를 불러오지 못했습니다: ${e.message} `, el('br'), open, reloadButton());
+      const open = el('a', null, { href: `/problem/${id}`, target: '_blank', textContent: 'Open the problem page' });
+      panel.replaceChildren(`Could not load the problem: ${e.message} `, el('br'), open, reloadButton());
     }
   }
   // Opening the problem page (in another tab) stores it; show it then.
@@ -86,7 +86,7 @@
     }, {
       type: 'button',
       textContent: '↻',
-      title: `${at ? `${BOJ.dom.ago(at)} 불러옴 · ` : ''}눌러서 다시 불러오기`,
+      title: `${at ? `Loaded ${BOJ.dom.ago(at)} · ` : ''}click to reload`,
     });
     button.onclick = () => {
       button.disabled = true;

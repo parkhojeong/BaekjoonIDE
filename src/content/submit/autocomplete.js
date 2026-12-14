@@ -2,7 +2,7 @@
 // shows the list) by asking the offscreen document what fits at the cursor: clang for
 // C / C++ (offscreen/clang-worker.js), our own analysis for Java (offscreen/java-complete.js)
 // and Python (offscreen/python/complete.py).
-// Switched on and off with the "자동완성" button in the toolbar (shown only while a supported
+// Switched on and off with the "Autocomplete" button in the toolbar (shown only while a supported
 // language is selected; ⌘. / Ctrl+. presses it) or the same setting in the settings popup (chrome.storage.sync
 // "autocomplete").
 (() => {
@@ -39,9 +39,9 @@
   // Tell the page side and show the state on the button.
   const announce = () => {
     send('complete-enabled', enabled);
-    label.textContent = `자동완성 ${enabled ? '켬' : '끔'}`;
+    label.textContent = `Autocomplete ${enabled ? 'on' : 'off'}`;
     button.style.opacity = enabled ? '' : '.55';
-    button.title = `자동완성(C / C++ / Java / Python)이 ${enabled ? '켜져' : '꺼져'} 있어요 (누르면 ${enabled ? '끕니다' : '켭니다'} · ${mod}.)`;
+    button.title = `Autocomplete (C / C++ / Java / Python) is ${enabled ? 'on' : 'off'} (click to turn it ${enabled ? 'off' : 'on'} · ${mod}.)`;
   };
   announce();
   chrome.storage.sync.get({ autocomplete: true }, ({ autocomplete }) => {

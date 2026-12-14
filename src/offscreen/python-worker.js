@@ -112,7 +112,7 @@ self.onmessage = async ({ data: { op, code, input = '' } }) => {
     pyodide.runPython(HARNESS, { globals: scope });
     harness = (name) => JSON.parse(scope.get(name)(code));
   } catch (e) {
-    self.postMessage({ ok: false, output: `파이썬을 불러오지 못했습니다: ${e?.message ?? e}`, error: `파이썬을 불러오지 못했습니다: ${e?.message ?? e}` });
+    self.postMessage({ ok: false, output: `Could not load Python: ${e?.message ?? e}`, error: `Could not load Python: ${e?.message ?? e}` });
     return;
   }
 
@@ -133,7 +133,7 @@ self.onmessage = async ({ data: { op, code, input = '' } }) => {
     self.postMessage({
       ...output(),
       exitCode: r.code,
-      error: r.error ? `런타임 에러: ${r.error}` : null,
+      error: r.error ? `Runtime error: ${r.error}` : null,
       // Frames in the program itself, innermost first (the verdict shows the line).
       where: r.frames.reverse().map(([func, line]) => ({ func, line })),
       ms: Math.round(performance.now() - started),
@@ -144,7 +144,7 @@ self.onmessage = async ({ data: { op, code, input = '' } }) => {
     self.postMessage({
       ...output(),
       exitCode: 1,
-      error: deep ? '재귀가 너무 깊습니다 (브라우저 실행 한계, BOJ에서는 괜찮을 수 있음)' : `런타임 에러: ${e?.message ?? e}`,
+      error: deep ? 'Recursion too deep (a limit of running in the browser; may be fine on BOJ)' : `Runtime error: ${e?.message ?? e}`,
       ms: Math.round(performance.now() - started),
     });
   }

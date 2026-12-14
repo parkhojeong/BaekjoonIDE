@@ -9,6 +9,6 @@
   document.addEventListener('DOMContentLoaded', () => {
     if (!document.getElementById('problem-body')) return; // e.g. a problem that can't be viewed
     BOJ.problemCache.put(id, document)
-      .catch((e) => console.warn('[boj] 문제를 저장하지 못했습니다', e));
+      .catch((e) => console.warn('[boj] could not store the problem', e));
   }, { once: true });
 })();

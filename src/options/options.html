@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <style>
@@ -14,23 +14,23 @@
   </style>
 </head>
 <body>
-  <label><input type="checkbox" id="dark"> 백준 다크모드</label>
-  <label><input type="checkbox" id="autocomplete"> 자동완성 (C / C++ / Java / Python)</label>
+  <label><input type="checkbox" id="dark"> Dark mode for Baekjoon</label>
+  <label><input type="checkbox" id="autocomplete"> Autocomplete (C / C++ / Java / Python)</label>
 
-  <h3>코드 템플릿</h3>
-  <p>제출 페이지 편집기가 비어 있고 임시저장도 없을 때 자동으로 넣어요. 비우면 넣지 않아요.</p>
+  <h3>Code templates</h3>
+  <p>Inserted when the submit page's editor is empty and there is no saved draft. An empty template is not inserted.</p>
   <div>C++</div>
   <textarea id="tpl-cpp" spellcheck="false"></textarea>
-  <div class="row"><button data-reset="cpp">기본값으로</button><span id="saved-cpp"></span></div>
+  <div class="row"><button data-reset="cpp">Reset to default</button><span id="saved-cpp"></span></div>
   <div>C</div>
   <textarea id="tpl-c" spellcheck="false"></textarea>
-  <div class="row"><button data-reset="c">기본값으로</button><span id="saved-c"></span></div>
+  <div class="row"><button data-reset="c">Reset to default</button><span id="saved-c"></span></div>
   <div>Java</div>
   <textarea id="tpl-java" spellcheck="false"></textarea>
-  <div class="row"><button data-reset="java">기본값으로</button><span id="saved-java"></span></div>
+  <div class="row"><button data-reset="java">Reset to default</button><span id="saved-java"></span></div>
   <div>Python 3 / PyPy3</div>
   <textarea id="tpl-python" spellcheck="false"></textarea>
-  <div class="row"><button data-reset="python">기본값으로</button><span id="saved-python"></span></div>
+  <div class="row"><button data-reset="python">Reset to default</button><span id="saved-python"></span></div>
 
   <script src="../shared/templates.js"></script>
   <script src="options.js"></script>

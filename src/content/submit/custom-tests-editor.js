@@ -1,15 +1,15 @@
-// "+ 예제" button: a panel to add/edit my own test cases (custom-tests.js); saved as you type.
+// "+ Example" button: a panel to add/edit my own test cases (custom-tests.js); saved as you type.
 // The problem's own examples are listed first, read-only, each with a button to copy it
 // into a case of my own.
 (() => {
   const { el } = BOJ.dom;
   const store = BOJ.customTests;
 
-  const addTests = BOJ.toolbar.addButton('+ 예제');
-  addTests.title = '직접 만든 예제 추가/편집 (예제 실행 때 같이 돌아요)';
+  const addTests = BOJ.toolbar.addButton('+ Example');
+  addTests.title = 'Add or edit your own examples (they run together with the problem\'s)';
   const updateCount = (tests) => {
     const n = store.filled(tests).length;
-    BOJ.toolbar.setLabel(addTests, n ? `+ 예제 (${n})` : '+ 예제');
+    BOJ.toolbar.setLabel(addTests, n ? `+ Example (${n})` : '+ Example');
   };
   store.load().then(updateCount);
 
@@ -66,16 +66,16 @@
       samples = await BOJ.problem.samples();
     } catch (e) {
       const note = el('div', { color: '#b26a00', fontSize: '12px', marginBottom: '8px' },
-        { textContent: `문제 예제를 불러오지 못했어요: ${e.message} ` });
-      note.append(el('a', null, { href: `/problem/${BOJ.problem.id}`, target: '_blank', textContent: '문제 페이지 열기' }));
+        { textContent: `Could not load the problem's examples: ${e.message} ` });
+      note.append(el('a', null, { href: `/problem/${BOJ.problem.id}`, target: '_blank', textContent: 'Open the problem page' }));
       return [note];
     }
     if (!samples.length) return [];
     return [
-      sectionTitle(`문제 예제 (${samples.length}개 · 읽기 전용)`),
-      ...samples.map((sample, i) => card(`예제 ${i + 1}`, [smallButton('복사해서 수정', () => copy(sample))],
-        column('입력', area(sample.input, '')), column('출력', area(sample.output, '')))),
-      sectionTitle('추가 예제'),
+      sectionTitle(`Problem examples (${samples.length} · read-only)`),
+      ...samples.map((sample, i) => card(`Example ${i + 1}`, [smallButton('Copy to edit', () => copy(sample))],
+        column('Input', area(sample.input, '')), column('Output', area(sample.output, '')))),
+      sectionTitle('My examples'),
     ];
   }
 
@@ -106,17 +106,17 @@
 
     const head = el('div', { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' });
     head.append(
-      el('strong', null, { textContent: '추가 예제' }),
+      el('strong', null, { textContent: 'My examples' }),
       el('span', { color: '#888', fontSize: '12px', flex: '1' },
-        { textContent: '입력하는 대로 저장돼요 · 기대 출력을 비우면 출력만 보여줘요' }),
+        { textContent: 'Saved as you type · leave the expected output empty to just see the output' }),
       smallButton('✕', closeEditor),
     );
 
     const list = el('div', { flex: '1', overflowY: 'auto', minHeight: '0' });
     list.append(...await problemExamples((sample) => addCase({ input: sample.input, output: sample.output })));
     tests.forEach((test, i) => {
-      list.append(card(`추가 예제 ${i + 1}`, [
-        smallButton('삭제', () => {
+      list.append(card(`My example ${i + 1}`, [
+        smallButton('Delete', () => {
           tests.splice(i, 1);
           store.save(tests).then(() => {
             updateCount(tests);
@@ -124,14 +124,14 @@
           });
         }),
       ],
-      column('입력', area(test.input, '입력 데이터', (v) => { test.input = v; persist(); })),
-      column('기대 출력 (선택)', area(test.output, '비우면 출력만 보여줘요', (v) => { test.output = v; persist(); }))));
+      column('Input', area(test.input, 'Input data', (v) => { test.input = v; persist(); })),
+      column('Expected output (optional)', area(test.output, 'Empty: just show the output', (v) => { test.output = v; persist(); }))));
     });
 
     const foot = el('div', { display: 'flex', gap: '8px', marginTop: '8px' });
     foot.append(
-      smallButton('+ 예제 추가', () => addCase({ input: '', output: '' })),
-      smallButton(`예제 실행 (${BOJ.toolbar.mod}')`, () => {
+      smallButton('+ Add example', () => addCase({ input: '', output: '' })),
+      smallButton(`Run examples (${BOJ.toolbar.mod}')`, () => {
         clearTimeout(saveTimer);
         store.save(tests).then(() => {
           closeEditor();

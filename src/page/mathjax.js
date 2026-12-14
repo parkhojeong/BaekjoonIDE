@@ -28,7 +28,7 @@
       mj.typesetClear?.([panel]); // the language switch replaces the panel's HTML
       await mj.typesetPromise([panel]);
     } catch (e) {
-      console.warn('[boj-panel] 수식을 그리지 못했습니다', e);
+      console.warn('[boj-panel] could not typeset the formulas', e);
     }
   });
 })();

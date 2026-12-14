@@ -59,7 +59,7 @@ self.onmessage = async ({ data: { wasm, input } }) => {
       },
     });
   } catch (e) {
-    self.postMessage({ error: `자바 프로그램을 불러오지 못했습니다: ${e?.message ?? e}` });
+    self.postMessage({ error: `Could not load the Java program: ${e?.message ?? e}` });
     return;
   }
 
@@ -72,7 +72,7 @@ self.onmessage = async ({ data: { wasm, input } }) => {
     exitCode = Number(/^exit (-?\d+)/.exec(ending ?? '')?.[1] ?? 0);
     // An uncaught exception: BojMain printed it to stderr the way java does.
     const thrown = /^Exception in thread "main" (.*)$/m.exec(streams.stderr.text + streams.stderr.buffer);
-    if (exitCode && thrown) error = `런타임 에러: ${thrown[1]}`;
+    if (exitCode && thrown) error = `Runtime error: ${thrown[1]}`;
   } catch (e) {
     // A WebAssembly trap: this runtime does not turn these into Java exceptions.
     const message = e?.message ?? String(e);
@@ -80,7 +80,7 @@ self.onmessage = async ({ data: { wasm, input } }) => {
     flush('stdout');
     for (const c of `Exception in thread "main" ${java}\n`) putchar('stderr')(c.charCodeAt(0));
     exitCode = 1;
-    error = `런타임 에러: ${java}`;
+    error = `Runtime error: ${java}`;
   }
   flush('stdout');
   flush('stderr');

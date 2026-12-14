@@ -1,4 +1,4 @@
-// Small UI pieces of the 문제집 window.
+// Small UI pieces of the Workbooks window.
 BOJ.workbook.widgets = (() => {
   const { el } = BOJ.dom;
   const { get, set } = BOJ.workbook;
@@ -31,7 +31,7 @@ BOJ.workbook.widgets = (() => {
     const head = el('div', {
       display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 'bold', margin: '10px 0 4px',
       paddingBottom: '3px', borderBottom: '1px solid #eee', cursor: 'pointer', userSelect: 'none',
-    }, { title: '눌러서 접기/펴기' });
+    }, { title: 'Click to fold or unfold' });
     const arrow = el('span', { width: '1em', color: '#888' });
     const title = el('span', { flex: '1' }, { textContent: text, className: 'boj-wb-title' });
     head.append(arrow, title, ...actions);

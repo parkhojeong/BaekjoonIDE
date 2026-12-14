@@ -47,8 +47,8 @@ self.onmessage = async ({ data: { module, input } }) => {
     stack = typeof e?.stack === 'string' ? e.stack : null;
     trap = `${e?.name ?? 'Error'}: ${e?.message ?? e}`; // raw, e.g. "RuntimeError: remainder by zero"
     error = /call stack/i.test(e?.message)
-      ? '재귀가 너무 깊습니다 (브라우저 실행 한계는 약 1만 단계, BOJ에서는 괜찮을 수 있음)'
-      : `런타임 에러: ${explain(e?.message ?? String(e))}`;
+      ? 'Recursion too deep (the browser allows about 10,000 levels; may be fine on BOJ)'
+      : `Runtime error: ${explain(e?.message ?? String(e))}`;
   }
   self.postMessage({
     stdout: streams.stdout.text, stderr: streams.stderr.text,
@@ -60,13 +60,13 @@ self.onmessage = async ({ data: { module, input } }) => {
 // WebAssembly trap messages, explained.
 function explain(message) {
   const known = {
-    'divide by zero': '0으로 나눔',
-    'remainder by zero': '0으로 나머지 연산',
-    'integer overflow': '정수 오버플로 (INT_MIN / -1 등)',
-    'memory access out of bounds': '메모리 범위 밖 접근 (배열 인덱스 확인)',
-    unreachable: '프로그램이 강제 종료됨 (assert 실패, abort, 범위 밖 .at() 등)',
-    'float unrepresentable in integer range': '정수로 바꿀 수 없는 실수',
-    'null function or function signature mismatch': '잘못된 함수 호출',
+    'divide by zero': 'division by zero',
+    'remainder by zero': 'remainder by zero',
+    'integer overflow': 'integer overflow (e.g. INT_MIN / -1)',
+    'memory access out of bounds': 'memory access out of bounds (check array indexes)',
+    unreachable: 'the program was aborted (failed assert, abort, out-of-range .at(), ...)',
+    'float unrepresentable in integer range': 'a floating-point value that does not fit an integer',
+    'null function or function signature mismatch': 'invalid function call',
   };
   return known[message] ? `${known[message]} [${message}]` : message;
 }

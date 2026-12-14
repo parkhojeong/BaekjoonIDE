@@ -1,4 +1,4 @@
-// 📚 문제집 window (every BOJ page): per group, the names of that group's workbooks, each a
+// 📚 Workbooks window (every BOJ page): per group, the names of that group's workbooks, each a
 // link to its page. Only the group's workbook list page is read, never the workbooks.
 // This file: its chrome.storage.local access, and fetching the BOJ pages it reads. Keys
 // used by the workbook modules:
@@ -20,7 +20,7 @@ BOJ.workbook = (() => {
     const job = queue.then(async () => {
       const res = await fetch(url, { credentials: 'include' });
       const text = await res.text();
-      if (!text.trim()) throw new Error('BOJ가 빈 페이지를 보냈어요. 잠시 후 다시 시도해 주세요');
+      if (!text.trim()) throw new Error('BOJ sent an empty page. Try again in a moment');
       return { res, doc: new DOMParser().parseFromString(text, 'text/html') };
     });
     queue = job.catch(() => {}).then(() => new Promise((resolve) => setTimeout(resolve, GAP_MS)));

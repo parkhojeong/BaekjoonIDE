@@ -4,7 +4,7 @@
 // { session, code, at, kind?, note? }. Two kinds of entries share the list:
 //  - autosave: one per page visit (session), replaced as you type (MAX_DRAFTS kept), so
 //    typing on a page that opened with other code never overwrites an older draft
-//  - run snapshot (kind 'run'): taken on every 예제 실행, never replaced by typing (MAX_RUNS kept)
+//  - run snapshot (kind 'run'): taken on every example run, never replaced by typing (MAX_RUNS kept)
 BOJ.draftStore = (() => {
   const { id } = BOJ.problem;
   const key = `drafts:${id}`;

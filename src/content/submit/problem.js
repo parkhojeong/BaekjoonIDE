@@ -23,7 +23,7 @@ BOJ.problem = (() => {
         if (!res.ok) return { ok: false, status: res.status, html };
         // BOJ may answer the extension's requests with an empty page.
         if (!html.trim()) {
-          throw new Error('BOJ가 빈 페이지를 보냈습니다. 문제 페이지를 한 번 열면 저장되어 여기서도 보입니다');
+          throw new Error('BOJ sent an empty page. Open the problem page once: it is then stored and shown here too');
         }
         const doc = new DOMParser().parseFromString(html, 'text/html');
         if (doc.getElementById('problem-body')) await cache.put(id, doc);

@@ -1,6 +1,6 @@
-// Ties drafts and templates to the editor: adds the 임시저장 / 템플릿 buttons, offers the
+// Ties drafts and templates to the editor: adds the Drafts / Template buttons, offers the
 // latest draft back when the page opens (or starts an empty editor from the template),
-// then autosaves as you type and snapshots every 예제 실행.
+// then autosaves as you type and snapshots every example run.
 (async () => {
   if (!BOJ.problem.valid) return;
   const { page, toast, draftStore: store, draftMenu: menu, codeTemplate } = BOJ;
@@ -23,10 +23,10 @@
   if (latest?.code.trim() && latest.code !== current) {
     if (!current.trim()) {
       page.setSource(latest.code);
-      toast(`임시저장된 코드를 불러왔어요 (${menu.timeText(latest.at)})`, [['되돌리기', () => page.setSource(current)]], menu.LOADED_MS);
+      toast(`Loaded your saved draft (${menu.timeText(latest.at)})`, [['Undo', () => page.setSource(current)]], menu.LOADED_MS);
     } else {
-      toast(`임시저장된 코드가 있어요 (${menu.timeText(latest.at)})`,
-        [['불러오기', () => menu.restore(latest.code, '임시저장을 불러왔어요')], ['닫기']]);
+      toast(`You have a saved draft (${menu.timeText(latest.at)})`,
+        [['Load', () => menu.restore(latest.code, 'Loaded the draft')], ['Close']]);
     }
   }
   menu.showSaved(drafts.length, latest?.at);
@@ -45,7 +45,7 @@
     store.save({ code });
   });
 
-  // Sent by example-run.js after each 예제 실행, with the result as a note.
+  // Sent by example-run.js after each example run, with the result as a note.
   document.addEventListener('boj-panel-snapshot', (e) => {
     const { code, note } = e.detail;
     if (!code?.trim()) return;

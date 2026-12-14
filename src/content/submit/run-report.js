@@ -36,14 +36,14 @@ BOJ.runReport = (() => {
   // trace (frames jump to their line) and "Process finished with exit code ...".
   function consoleBlock(r, note, file) {
     const wrap = el('div', { marginTop: '4px' });
-    wrap.append(text(`콘솔 (출력 순서대로, stderr는 빨간색)${note}`, '#555'));
+    wrap.append(text(`Console (in output order, stderr in red)${note}`, '#555'));
     const pre = el('pre', { ...PRE_STYLE, maxHeight: '320px', whiteSpace: 'pre-wrap', wordBreak: 'break-all' });
     const add = (t, color, onclick) => {
       const span = el('span', null, { textContent: t });
       if (color) span.style.color = color;
       if (onclick) {
         Object.assign(span.style, { cursor: 'pointer', textDecoration: 'underline' });
-        span.title = '클릭하면 해당 줄로 이동';
+        span.title = 'Click to go to this line';
         span.onclick = onclick;
       }
       pre.append(span);
@@ -60,7 +60,7 @@ BOJ.runReport = (() => {
         add('    at ', RED);
         const label = `${f.func}${f.line ? ` (${file}:${f.line})` : ''}`;
         add(label, RED, f.line ? () => BOJ.page.goto(f.line) : null);
-        add(f.repeat ? `  … ${f.repeat - 1}번 더 반복${f.more ? ' (이후 생략)' : ''}\n` : '\n', RED);
+        add(f.repeat ? `  … repeated ${f.repeat - 1} more times${f.more ? ' (rest omitted)' : ''}\n` : '\n', RED);
       }
     }
     add(`\n${exitLine(r)}`, null);
@@ -80,26 +80,26 @@ BOJ.runReport = (() => {
     const head = text(`${mark} ${sample.name}: ${verdict.text}`, shownOnly ? '#555' : verdict.good ? '#2e7d32' : RED);
     head.style.fontWeight = 'bold';
     box.append(head);
-    const cut = (truncated) => (truncated ? ' (1MB 넘어서 잘림)' : '');
-    const killed = r.timeout ? ' (멈출 때까지)' : '';
-    box.append(block('입력', sample.input));
+    const cut = (truncated) => (truncated ? ' (cut off after 1MB)' : '');
+    const killed = r.timeout ? ' (until stopped)' : '';
+    box.append(block('Input', sample.input));
     if (r.timeout || r.error || r.exitCode) {
       // Stopped abnormally: like an IDE, one console with everything printed (stdout and
       // stderr in order) and how the process ended as its last line.
-      if (expected != null) box.append(block('기대 출력', expected));
+      if (expected != null) box.append(block('Expected output', expected));
       box.append(consoleBlock(r, cut(r.stdoutTruncated || r.stderrTruncated), file));
       return box;
     }
-    const mine = block(`내 출력${cut(r.stdoutTruncated)}`, out || '(출력 없음)');
+    const mine = block(`Your output${cut(r.stdoutTruncated)}`, out || '(no output)');
     // Output (passing) or expected vs mine side by side (failing).
     if (expected != null && !verdict.good) {
       const pair = el('div', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' });
-      pair.append(block('기대 출력', expected), mine);
+      pair.append(block('Expected output', expected), mine);
       box.append(pair);
     } else {
-      box.append(expected != null ? block('출력', out || '(출력 없음)') : mine);
+      box.append(expected != null ? block('Output', out || '(no output)') : mine);
     }
-    if (r.stderr?.trim()) box.append(block(`디버그 출력 (stderr)${killed}${cut(r.stderrTruncated)}`, r.stderr));
+    if (r.stderr?.trim()) box.append(block(`Debug output (stderr)${killed}${cut(r.stderrTruncated)}`, r.stderr));
     return box;
   }
 

@@ -1,4 +1,4 @@
-// Workbooks kept as shortcuts in the 문제집 window, apart from the groups: added by hand
+// Workbooks kept as shortcuts in the Workbooks window, apart from the groups: added by hand
 // from a workbook's own page (/workbook/view/<n>, or a group's /group/workbook/view/...).
 // Only the name and address are kept; the workbook's problems are not read.
 BOJ.workbook.shortcuts = (() => {
@@ -10,7 +10,7 @@ BOJ.workbook.shortcuts = (() => {
     if (!/\/workbook\/view\/\d+/.test(location.pathname)) return null;
     const heading = document.querySelector('.page-header h1');
     const title = (heading?.querySelector('span')?.textContent || heading?.textContent || '').trim()
-      || document.title.replace(/^문제집:\s*/, '').replace(/\s*\([^()]*\)\s*$/, '').trim()
+      || document.title.replace(/^[^:]*:\s*/, '').replace(/\s*\([^()]*\)\s*$/, '').trim()
       || location.pathname;
     return { href: location.pathname, title };
   }

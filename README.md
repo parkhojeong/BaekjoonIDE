@@ -1,117 +1,117 @@
 # bojx
 
-백준(acmicpc.net) 제출 페이지에서 코드를 작성하고, 예제를 실행하고, 오류를 확인할 수 있는 크롬 확장입니다.
+A Chrome extension for the submit page of Baekjoon Online Judge (acmicpc.net): write code next to the problem, run the examples and see the errors before you submit.
 
-![제출 페이지에서 문제 패널과 예제 실행 결과가 보이는 화면](docs/store/1-example-run.png)
+![The submit page with the problem panel and an example-run result](docs/store/1-example-run.png)
 
-## 설치
+## Install
 
-1. 이 저장소를 내려받습니다 (`git clone` 또는 ZIP).
-2. 크롬에서 `chrome://extensions`를 열고 오른쪽 위 **개발자 모드**를 켭니다.
-3. **압축해제된 확장 프로그램 로드**를 누르고 이 폴더를 선택합니다.
+1. Download this repository (`git clone` or the ZIP).
+2. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose this folder.
 
-## 지원 언어
+## Supported languages
 
-C, C++, Python 3 (PyPy3 포함), Java
+C, C++, Python 3 (and PyPy3), Java
 
-- C / C++의 표준 버전은 제출 폼에서 고른 언어를 따릅니다 (`C++17` → `gnu++17`, `C11` → `gnu11`).
-- Python 3와 PyPy3는 둘 다 같은 CPython으로 실행합니다.
-- Java는 제출 폼에서 고른 버전(Java 8 / 11 / 15 등)과 상관없이 같은 컴파일러로 실행합니다.
+- For C / C++ the language standard follows the language picked in the submit form (`C++17` → `gnu++17`, `C11` → `gnu11`).
+- Python 3 and PyPy3 both run on the same CPython.
+- Java runs on the same compiler whichever version is picked in the submit form (Java 8 / 11 / 15, ...).
 
-## 기능
+## Features
 
-### 문제 보기
+### Reading the problem
 
-- **문제 패널**: 제출 페이지 왼쪽에 문제를 띄웁니다. 한국어/English 전환, 마지막으로 고른 언어 기억(📌).
+- **Problem panel**: shows the problem on the left of the submit page. Switch between Korean and English; the last language you chose is remembered (📌).
 
-### 검사·실행
+### Checking and running
 
-- 실행 환경(컴파일러·인터프리터)은 언어별로 처음 쓸 때 한 번만 불러오고, 그 뒤로는 브라우저 창을 모두 닫을 때까지 메모리에 유지합니다.
-- **문법 검사** (`⌘;`): 브라우저 안에서 코드를 검사하고(C / C++는 clang, Python은 CPython, Java는 javac), 에러 줄을 누르면 그 줄로 이동합니다.
-- **예제 실행** (`⌘'`): 코드를 예제 입력으로 실행하고 예제 출력과 비교합니다. 입력·출력, 디버그 출력(stderr), 시간 초과(5초)·런타임 에러를 보여 줍니다. 런타임 에러·시간 초과 때는 IDE처럼 출력 순서 그대로의 콘솔과 원본 에러, 스택 트레이스(`at 함수 (main.cpp:줄)`, 누르면 그 줄로 이동), 종료 코드(SIGSEGV 등)를 보여 줍니다.
-- **+ 예제**: 직접 만든 예제를 문제별로 저장해 함께 실행합니다. 기대 출력을 비우면 출력만 보여 줍니다.
+- A runtime (compiler or interpreter) is loaded once, the first time its language is used, and then stays in memory until every browser window is closed.
+- **Check syntax** (`⌘;`): checks the code inside the browser (clang for C / C++, CPython for Python, javac for Java). Click an error line to jump to it.
+- **Run examples** (`⌘'`): runs the code on the example inputs and compares the output with the example outputs. Shows input and output, debug output (stderr), time limit exceeded (5 s) and runtime errors. For a runtime error or a timeout it shows, like an IDE, a console in output order, the original error, a stack trace (`at function (main.cpp:line)`, click to jump there) and the exit code (SIGSEGV, ...).
+- **+ Example**: your own examples, saved per problem and run together with the problem's. Leave the expected output empty to just see the output.
 
-### 코드 작성
+### Writing code
 
-- **임시저장**: 작성 중인 코드를 문제별로 자동 저장하고, 예제 실행 때마다 결과가 붙은 스냅샷을 남깁니다. 목록에서 미리보기 후 불러올 수 있습니다.
-- **템플릿**: 빈 편집기에 선택한 언어(C / C++ / Java / Python)의 템플릿을 자동으로 넣고, 버튼으로 언제든 적용할 수 있습니다. 템플릿은 확장 설정에서 수정합니다.
-- **자동완성** (C / C++ / Java / Python): 이름을 두 글자 이상 치거나 `.` `->` `::` 뒤에서 후보 목록이 뜹니다. 변수의 타입을 따라가므로 `v.` 뒤에는 `vector`의 멤버가, 구조체 변수 뒤에는 그 필드가, Java의 `list.get(0).` 뒤에는 원소 타입의 메서드가, Python의 `input().split()[0].` 뒤에는 `str`의 메서드가 나옵니다. `↑` `↓`로 고르고 `Enter` / `Tab`으로 넣고 `Esc`로 닫습니다. `Ctrl+Space`로 직접 열 수 있습니다. 버튼 줄의 **자동완성 켬/끔** 버튼(`⌘.`, 지원 언어를 골랐을 때만 보임)이나 확장 설정에서 켜고 끕니다.
-- **주석 토글** (`⌘/`): 선택한 줄에 주석을 넣거나 뺍니다.
+- **Drafts**: the code you are writing is saved automatically per problem, and every example run leaves a snapshot with its result. Preview a draft in the list, then load it.
+- **Template**: an empty editor starts from the template of the selected language (C / C++ / Java / Python), and the button applies it at any time. Edit the templates in the extension's settings.
+- **Autocomplete** (C / C++ / Java / Python): a list of candidates opens after two letters of a name, or after `.` `->` `::`. It follows the types of your variables: `vector` members after `v.`, a struct's fields after a struct variable, the element type's methods after Java's `list.get(0).`, `str` methods after Python's `input().split()[0].`. Choose with `↑` `↓`, insert with `Enter` / `Tab`, close with `Esc`; `Ctrl+Space` opens the list yourself. Turn it on and off with the **Autocomplete on/off** button in the button row (`⌘.`, shown only for supported languages) or in the settings.
+- **Toggle comment** (`⌘/`): comments or uncomments the selected lines.
 
-### 사이트 전체
+### On every page
 
-- **📚 문제집 창**: 모든 BOJ 페이지 오른쪽 아래에서 그룹별 문제집 이름 목록을 접고 펼쳐 봅니다. 이름을 누르면 그 문제집 페이지로 갑니다. 그룹은 그룹 페이지에 들어가면 자동으로 추가됩니다. 그룹과 별개로, 문제집 페이지(`/workbook/view/…`)에서 창을 열어 **＋ 이 문제집 추가**를 누르면 **⭐ 바로가기**에 넣어 둘 수 있습니다.
-- **다크모드**: 확장 아이콘 메뉴에서 백준 사이트 전체를 다크모드로 바꿉니다.
+- **📚 Workbooks window**: at the bottom right of every BOJ page, the names of each group's workbooks, foldable per group. Click a name to open that workbook. A group is added when you visit one of its pages. Apart from the groups, open the window on a workbook page (`/workbook/view/…`) and click **＋ Add this workbook** to keep it under **⭐ Shortcuts**.
+- **Dark mode**: turn on dark mode for the whole site from the extension's icon menu.
 
-Windows/Linux에서는 `⌘` 대신 `Ctrl`입니다.
+On Windows / Linux use `Ctrl` instead of `⌘`.
 
-## 제한사항
+## Limitations
 
-문법 검사와 예제 실행은 BOJ 서버가 아니라 브라우저 안의 WebAssembly 실행 환경(C / C++는 clang, Python은 Pyodide, Java는 TeaVM)으로 돌아갑니다. 그래서 여기서 맞아도 BOJ에서 틀릴 수 있고, 반대도 가능합니다.
+Checking and running happen in WebAssembly runtimes inside the browser (clang for C / C++, Pyodide for Python, TeaVM for Java), not on BOJ's servers. Code that passes here can still fail on BOJ, and the other way round.
 
 ### C / C++
 
-- 32비트(wasm32) 환경이라 `long`과 포인터가 4바이트입니다 (BOJ는 8바이트). 큰 수는 `long long`을 쓰세요.
-- 브라우저 실행 환경 한계로 재귀 깊이는 약 1만 단계까지입니다. 깊은 재귀는 BOJ에서 통과해도 여기서는 멈출 수 있습니다.
-- 실행 시간은 BOJ와 다르게 나오고, 메모리 제한은 확인하지 않습니다. 시간 초과는 문제의 제한과 상관없이 5초입니다.
+- The target is 32-bit (wasm32): `long` and pointers are 4 bytes (8 on BOJ). Use `long long` for large numbers.
+- Recursion is limited to about 10,000 levels by the browser. Deep recursion that passes on BOJ can stop here.
+- Run times differ from BOJ's, and the memory limit is not checked. The time limit is 5 seconds whatever the problem says.
+- Autocomplete takes a few seconds to get ready the first time (it starts when you first click the editor).
 
-- 자동완성은 처음 한 번 준비에 몇 초 걸립니다 (편집기를 처음 누를 때 미리 시작).
+### C++ only
 
-### C++만
-
-- 표준 라이브러리가 GCC의 libstdc++가 아니라 libc++입니다. `<ext/pb_ds/...>` 같은 GCC 전용 헤더는 없습니다 (`<bits/stdc++.h>`는 대체 헤더로 지원).
-- 예제 실행에서는 예외(`try`/`throw`)를 쓸 수 없습니다. 문법 검사에는 영향이 없습니다.
+- The standard library is libc++, not GCC's libstdc++. GCC-only headers such as `<ext/pb_ds/...>` are missing (`<bits/stdc++.h>` is provided as a stand-in).
+- Exceptions (`try` / `throw`) do not work when running examples. Checking syntax is not affected.
 
 ### Python
 
-- Pyodide의 CPython 3.14로 실행합니다. PyPy3를 골라도 CPython이라 실행 시간이 BOJ와 많이 다를 수 있습니다.
-- 표준 라이브러리만 쓸 수 있습니다.
-- 메모리 제한은 확인하지 않습니다. 시간 초과는 문제의 제한과 상관없이 5초입니다.
-- 자동완성은 코드를 실행하지 않고 소스를 분석해 타입을 추정합니다. 대입·반복문·함수 반환값·컨테이너 원소는 따라가지만, 타입 표시가 없는 함수 매개변수처럼 알 수 없는 값에서는 후보가 나오지 않습니다. 표준 라이브러리 모듈만 지원하고, 처음 한 번은 Python을 불러오느라 1~2초 걸립니다.
+- Runs on Pyodide's CPython 3.14. PyPy3 also runs on CPython, so run times can differ a lot from BOJ's.
+- Only the standard library is available.
+- The memory limit is not checked. The time limit is 5 seconds whatever the problem says.
+- Autocomplete does not run your code: it reads the source and infers types. It follows assignments, loops, function results and container elements, but offers nothing for values it cannot know, such as a function parameter without a type annotation. Only standard-library modules are supported, and the first use waits a second or two for Python to load.
 
 ### Java
 
-- JVM이 아니라 [TeaVM](https://teavm.org)으로 WebAssembly로 바꿔 실행합니다. Java 표준 라이브러리의 일부만 있어서, 없는 기능(스레드, `Integer.sum`·`Long.max` 같은 일부 메서드)을 쓰면 BOJ에서는 되는 코드도 여기서는 컴파일 에러가 납니다.
-- 입출력(`System.in`, `Scanner`, `BufferedReader`, `BufferedWriter`, `PrintWriter`), `printf` / `String.format`, `System.exit`은 확장이 만든 대체 구현으로 돌아갑니다. 흔히 쓰는 범위는 되지만 JVM과 완전히 같지는 않습니다 (`Scanner`는 주요 메서드만, 서식은 `%d %s %c %b %f %e %x %o %n`).
-- 배열 범위 초과·0으로 나누기·널 참조는 Java 예외가 아니라 바로 런타임 에러로 끝나서 `try`/`catch`로 잡을 수 없습니다. 런타임 에러의 스택 트레이스(줄 번호)는 나오지 않습니다. 잘못된 형 변환은 `ClassCastException` 없이 넘어갑니다.
-- 재귀 깊이는 함수에 따라 약 2천~6천 단계까지입니다 (C / C++보다 얕음). 깊은 재귀(큰 트리·그래프 DFS)는 BOJ에서 통과해도 여기서는 멈출 수 있습니다.
-- 클래스 이름은 BOJ처럼 `Main`이어야 합니다.
-- 자동완성은 컴파일러가 아니라 확장이 소스를 훑어 타입을 추정하는 방식입니다. 변수·필드·메서드 호출·배열·제네릭은 따라가지만, 람다의 매개변수나 `stream().map(...)`처럼 추론이 필요한 타입에서는 후보가 나오지 않거나 `Object`의 메서드만 나옵니다. 후보는 이 실행 환경에 있는 메서드만 나옵니다.
-- 실행 시간은 BOJ와 다르게 나오고, 메모리 제한은 확인하지 않습니다. 시간 초과는 문제의 제한과 상관없이 5초입니다.
+- Runs on [TeaVM](https://teavm.org), compiled to WebAssembly, not on a JVM. Only part of Java's standard library exists, so code that works on BOJ fails to compile here when it uses something missing (threads, some methods such as `Integer.sum` or `Long.max`).
+- I/O (`System.in`, `Scanner`, `BufferedReader`, `BufferedWriter`, `PrintWriter`), `printf` / `String.format` and `System.exit` are the extension's own replacements. They cover common use but are not identical to the JVM's (`Scanner`: the main methods only; formats: `%d %s %c %b %f %e %x %o %n`).
+- An out-of-range array index, a division by zero or a null reference ends the program with a runtime error instead of a Java exception, so `try` / `catch` cannot catch it. Runtime errors have no stack trace (no line numbers). A wrong cast passes without a `ClassCastException`.
+- Recursion is limited to about 2,000 to 6,000 levels depending on the function (shallower than C / C++). Deep recursion (DFS on a large tree or graph) that passes on BOJ can stop here.
+- The class must be named `Main`, as on BOJ.
+- Autocomplete is the extension's own reading of the source, not the compiler's. It follows variables, fields, method calls, arrays and generics, but where a type has to be inferred, such as a lambda's parameter or `stream().map(...)`, it offers nothing or only `Object`'s methods. Only methods that exist in this runtime are offered.
+- Run times differ from BOJ's, and the memory limit is not checked. The time limit is 5 seconds whatever the problem says.
 
-## 서드파티
+## Third-party software
 
-- `clang/`: [YoWASP Clang](https://github.com/YoWASP/clang) (`@yowasp/clang` 21.1.4-3) — LLVM/Clang, Apache License 2.0 with LLVM Exceptions. `clang/include/bits/stdc++.h`는 이 확장이 추가한 대체 헤더입니다.
-- `vendor/wasi-shim.js`: [@bjorn3/browser_wasi_shim](https://github.com/bjorn3/browser_wasi_shim) 0.4.2 번들 — MIT OR Apache-2.0.
-- `vendor/pyodide/`: [Pyodide](https://github.com/pyodide/pyodide) 314.0.8 (core 배포판 일부) — MPL-2.0. CPython과 표준 라이브러리 포함.
+- `clang/`: [YoWASP Clang](https://github.com/YoWASP/clang) (`@yowasp/clang` 21.1.4-3): LLVM / Clang, Apache License 2.0 with LLVM Exceptions. `clang/include/bits/stdc++.h` is a stand-in header added by this extension.
+- `vendor/wasi-shim.js`: a bundle of [@bjorn3/browser_wasi_shim](https://github.com/bjorn3/browser_wasi_shim) 0.4.2, MIT OR Apache-2.0.
+- `vendor/pyodide/`: [Pyodide](https://github.com/pyodide/pyodide) 314.0.8 (part of the core distribution), MPL-2.0. Includes CPython and its standard library.
+- `vendor/teavm/`: [TeaVM](https://github.com/konsoletyper/teavm) and [teavm-javac](https://github.com/konsoletyper/teavm-javac) (the teavm.org playground build, 2025-06). TeaVM is under Apache License 2.0; the bundled javac (OpenJDK) is under GPLv2 with Classpath Exception. `teavm-runtime.js` is modified to run in an extension page (`new Function` removed), and `compile-classlib-teavm.bin` is modified with `patch-sdk.py`, which corrects method names (`getMessage`, `getClass`, `StringBuilder.append`, ...).
 
-- `vendor/teavm/`: [TeaVM](https://github.com/konsoletyper/teavm)과 [teavm-javac](https://github.com/konsoletyper/teavm-javac) (teavm.org playground 배포본, 2025-06) — TeaVM은 Apache License 2.0, 포함된 javac(OpenJDK)는 GPLv2 with Classpath Exception. `teavm-runtime.js`는 확장 페이지에서 돌도록 `new Function`을 없앤 수정본이고, `compile-classlib-teavm.bin`은 `patch-sdk.py`로 메서드 이름 오류(`getMessage`, `getClass`, `StringBuilder.append` 등)를 고친 수정본입니다.
+The full table is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the license texts are in `licenses/`; both go into the package.
 
-## 개발
+## Development
 
-코드 구조는 [docs/structure.md](docs/structure.md)에 있습니다.
+The code layout is described in [docs/structure.md](docs/structure.md).
 
-### 스토어 패키지
-
-```
-sh scripts/package.sh        # dist/bojx-<버전>.zip (테스트·문서 제외)
-```
-
-등록에 쓰는 문구와 권한 사유는 [docs/store-listing.md](docs/store-listing.md), 개인정보처리방침은 [docs/privacy.md](docs/privacy.md)에 있습니다. 서드파티 라이선스 표는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), 전문은 `licenses/`에 있고 둘 다 패키지에 들어갑니다.
-
-### 테스트
+### Store package
 
 ```
-node test/run.mjs            # 전체
-node test/run.mjs bfs        # 이름에 bfs가 들어간 것만
-node test/run.mjs Main.java  # Java 풀이만
-node test/run.mjs completion # 자동완성 후보만
-node test/run.mjs editor     # 편집기의 자동완성 목록만
-node test/run.mjs warm       # 다시 실행할 때 실행 환경을 또 불러오지 않는지
-node test/run.mjs workbook   # 문제집 창
-node test/run.mjs cleanup    # 창을 모두 닫으면 실행 환경을 내려놓는지
+sh scripts/package.sh        # dist/bojx-<version>.zip (without tests and docs)
 ```
 
-`test/cases/`의 문제 유형별 풀이(입출력, 정렬, BFS/DFS, 다익스트라, DP, 유니온 파인드, 이분 탐색, 문자열, 스택, 큰 수, 실수 출력, 백트래킹 등)를 헤드리스 Chromium에 올린 확장의 **예제 실행**으로 돌려 채점 결과를 확인합니다. BOJ 페이지는 가짜로 대체하므로 acmicpc.net에 접속하지 않습니다. Node 22 이상과 Chromium이 필요합니다 (`npx playwright install chromium` 또는 `CHROME_PATH` 지정).
+The listing text and permission justifications are in [docs/store-listing.md](docs/store-listing.md), the privacy policy in [docs/privacy.md](docs/privacy.md).
 
-케이스 추가: `test/cases/<이름>/`에 예제(`1.in`, `1.out`, …)와 풀이(`Main.java`, `main.py`, `main.cpp`, `main.c` 중 원하는 것)를 넣습니다. 에러가 나야 하는 케이스는 결과에 맞아야 할 정규식을 `expect.txt`에 적습니다. 자동완성 케이스는 `test/completions.mjs`(어디서 무엇이 나와야 하는지)와 `test/editor.mjs`(편집기에 실제로 입력해 목록·키·토글 확인)에 있습니다. 테스트 페이지의 편집기는 `test/vendor/codemirror/`의 CodeMirror 5(MIT)입니다.
+### Tests
+
+```
+node test/run.mjs            # everything
+node test/run.mjs bfs        # only tests with "bfs" in the name
+node test/run.mjs Main.java  # only the Java solutions
+node test/run.mjs completion # only the completion candidates
+node test/run.mjs editor     # only the completion list in the editor
+node test/run.mjs warm       # a rerun must not load the runtime again
+node test/run.mjs workbook   # the Workbooks window
+node test/run.mjs cleanup    # closing every window lets go of the runtimes
+```
+
+The solutions in `test/cases/` (I/O, sorting, BFS / DFS, Dijkstra, DP, union-find, binary search, strings, stacks, big numbers, floating-point output, backtracking, ...) are run through **Run examples** of the extension loaded in headless Chromium, and the verdicts are checked. BOJ's pages are replaced by fakes, so nothing connects to acmicpc.net. Needs Node 22 or later and Chromium (`npx playwright install chromium`, or set `CHROME_PATH`).
+
+Adding a case: put the examples (`1.in`, `1.out`, …) and solutions (any of `Main.java`, `main.py`, `main.cpp`, `main.c`) in `test/cases/<name>/`. For a case that must fail, write a regular expression the result has to match in `expect.txt`. Completion cases are in `test/completions.mjs` (what must be offered where) and `test/editor.mjs` (typing into the editor and checking the list, keys and toggle). The editor on the test page is CodeMirror 5 (MIT) from `test/vendor/codemirror/`.

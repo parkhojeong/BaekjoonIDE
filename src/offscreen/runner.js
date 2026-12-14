@@ -42,7 +42,7 @@ function runOnce(workerFile, payload, { waitForStart = false } = {}) {
     };
     const limit = () => setTimeout(() => stop({ timeout: true, timeoutMs: RUN_TIMEOUT_MS, ...partial }), RUN_TIMEOUT_MS);
     let timer = waitForStart
-      ? setTimeout(() => stop({ error: '실행 환경을 불러오지 못했습니다 (시간 초과)' }), LOAD_TIMEOUT_MS)
+      ? setTimeout(() => stop({ error: 'The runtime did not load (timed out)' }), LOAD_TIMEOUT_MS)
       : limit();
     const finish = (result) => {
       clearTimeout(timer);
@@ -61,7 +61,7 @@ function runOnce(workerFile, payload, { waitForStart = false } = {}) {
       if (last?.stream === data.stream) last.text += data.text;
       else if (data.text) partial.console.push({ stream: data.stream, text: data.text });
     };
-    runner.onerror = (e) => finish({ error: `실행기 오류: ${e.message}` });
+    runner.onerror = (e) => finish({ error: `Runner error: ${e.message}` });
     runner.postMessage(payload);
   });
 }
@@ -119,7 +119,7 @@ export async function runPythonSamples(msg) {
 // Java: one Worker compiles (java-compile-worker.js), then one Worker per input runs the
 // resulting module. The load time limit doubles as the compile time limit.
 const compileJava = (msg) => runOnce(JAVAC, { code: msg.code }, { waitForStart: true })
-  .then((r) => (r.output == null ? { ok: false, output: r.error ?? '컴파일하지 못했습니다.' } : r));
+  .then((r) => (r.output == null ? { ok: false, output: r.error ?? 'Compilation failed.' } : r));
 
 // msg: { code } -> { ok, output }
 export const checkJava = async (msg) => {

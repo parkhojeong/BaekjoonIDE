@@ -15,7 +15,7 @@ function getWorker() {
       pending.delete(data.id);
     };
     worker.onerror = (e) => {
-      for (const resolve of pending.values()) resolve({ ok: false, output: `컴파일러 오류: ${e.message}` });
+      for (const resolve of pending.values()) resolve({ ok: false, output: `Compiler error: ${e.message}` });
       pending.clear();
       worker?.terminate();
       worker = null;

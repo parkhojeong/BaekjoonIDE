@@ -9,7 +9,7 @@ BOJ.diagnostics = {
         node.style.color = { error: '#c62828', warning: '#b26a00', note: '#555' }[m[3]];
         if (m[3] !== 'note') node.style.fontWeight = 'bold';
         node.style.cursor = 'pointer';
-        node.title = '클릭하면 해당 줄로 이동';
+        node.title = 'Click to go to this line';
         node.onclick = () => BOJ.page.goto(Number(m[1]), Number(m[2]));
       }
       return node;

@@ -14,7 +14,7 @@ BOJ.language = (() => {
   //   { runtime: 'java', file, label }              Java (offscreen/java-*-worker.js)
   function runtime() {
     const name = selectedName();
-    if (!name) return { runtime: 'clang', cxx: true, std: 'gnu++17', file: 'main.cpp', label: 'C++17 (언어 선택을 못 읽어 기본값)' };
+    if (!name) return { runtime: 'clang', cxx: true, std: 'gnu++17', file: 'main.cpp', label: 'C++17 (default: the language selection could not be read)' };
     const cpp = name.match(CPP);
     if (cpp) return { runtime: 'clang', cxx: true, std: `gnu++${cpp[1] ?? '98'}`, file: 'main.cpp', label: name };
     const c = name.match(C);

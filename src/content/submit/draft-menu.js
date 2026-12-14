@@ -1,27 +1,27 @@
-// "임시저장" button and its menu of saved drafts: code preview on the left, list on the right.
+// "Drafts" button and its menu of saved drafts: code preview on the left, list on the right.
 // Hovering an entry previews it; clicking loads it.
 BOJ.draftMenu = (() => {
   const { el, BUTTON_STYLE } = BOJ.dom;
   const store = BOJ.draftStore;
-  const LOADED_MS = 4000; // how long "…불러왔어요" notices stay up
+  const LOADED_MS = 4000; // how long "… loaded" notices stay up
 
-  const timeText = (at) => new Date(at).toLocaleString('ko-KR', {
+  const timeText = (at) => new Date(at).toLocaleString('en-US', {
     month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
   });
   const lineCount = (code) => code.split('\n').length;
 
-  const button = el('button', BUTTON_STYLE, { textContent: '임시저장 ▾', title: '임시저장된 코드 불러오기' });
+  const button = el('button', BUTTON_STYLE, { textContent: 'Drafts ▾', title: 'Load a saved draft' });
   // The button shows how many drafts are kept; its tooltip, when the last one was saved.
   const showSaved = (count, at) => {
-    button.textContent = count ? `임시저장 (${count}) ▾` : '임시저장 ▾';
-    button.title = at ? `임시저장된 코드 불러오기 · 마지막 저장 ${timeText(at)}` : '임시저장된 코드 불러오기';
+    button.textContent = count ? `Drafts (${count}) ▾` : 'Drafts ▾';
+    button.title = at ? `Load a saved draft · last saved ${timeText(at)}` : 'Load a saved draft';
   };
 
   // Put `code` in the editor, with a notice that can undo it.
   async function restore(code, message) {
     const before = await BOJ.page.getSource();
     BOJ.page.setSource(code);
-    BOJ.toast(message, before?.trim() && before !== code ? [['되돌리기', () => BOJ.page.setSource(before)]] : [['닫기']], LOADED_MS);
+    BOJ.toast(message, before?.trim() && before !== code ? [['Undo', () => BOJ.page.setSource(before)]] : [['Close']], LOADED_MS);
   }
 
   // Fixed size so it doesn't jump around as the previewed code changes; both panes scroll.
@@ -52,7 +52,7 @@ BOJ.draftMenu = (() => {
       position: 'sticky', top: '0', background: '#fff', color: '#777', padding: '2px 0 4px',
       font: '12px sans-serif',
     }, {
-      textContent: `${timeText(d.at)} · ${lines.length}줄${changed ? ` · 현재 코드에 없는 줄 ${changed}개` : ' · 현재 코드와 같은 내용'}`,
+      textContent: `${timeText(d.at)} · ${lines.length} lines${changed ? ` · ${changed} lines not in the current code` : ' · same as the current code'}`,
     });
     const body = el('div', { minWidth: 'max-content' }); // highlight spans long lines when scrolled sideways
     lines.forEach((line, i) => {
@@ -79,12 +79,12 @@ BOJ.draftMenu = (() => {
     // Fixed size with drafts to show; just fit the message when there are none.
     menu.style.width = drafts.length ? FULL_SIZE.width : 'auto';
     menu.style.height = drafts.length ? FULL_SIZE.height : 'auto';
-    if (!drafts.length) list.append('아직 임시저장된 코드가 없어요');
+    if (!drafts.length) list.append('No drafts saved yet');
 
     const items = drafts.map((d) => {
       const same = d.code === current;
-      const tag = d.kind === 'run' ? ` · ▶ ${d.note ?? '실행'}` : d.session === store.session ? ' · 지금 작성 중' : '';
-      const label = `${timeText(d.at)} · ${lineCount(d.code)}줄${tag}${same ? ' (현재 내용)' : ''}`;
+      const tag = d.kind === 'run' ? ` · ▶ ${d.note ?? 'run'}` : d.session === store.session ? ' · editing now' : '';
+      const label = `${timeText(d.at)} · ${lineCount(d.code)} lines${tag}${same ? ' (current)' : ''}`;
       const item = el('div', {
         padding: '6px 8px', borderRadius: '4px', cursor: same ? 'default' : 'pointer',
         color: same ? '#999' : '#222',
@@ -98,7 +98,7 @@ BOJ.draftMenu = (() => {
       if (!same) {
         item.onclick = () => {
           closeMenu();
-          restore(d.code, `임시저장(${timeText(d.at)})을 불러왔어요`);
+          restore(d.code, `Loaded the draft from ${timeText(d.at)}`);
         };
       }
       list.append(item);

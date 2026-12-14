@@ -45,7 +45,7 @@ self.onmessage = async ({ data: { code } }) => {
     const wasm = new Uint8Array(compiler.getWebAssemblyOutputFile('app.wasm'));
     self.postMessage({ ok: true, output, wasm }, [wasm.buffer]);
   } catch (e) {
-    self.postMessage({ ok: false, output: `자바 컴파일러 오류: ${e?.message ?? e}` });
+    self.postMessage({ ok: false, output: `Java compiler error: ${e?.message ?? e}` });
   }
 };
 
@@ -53,7 +53,7 @@ self.onmessage = async ({ data: { code } }) => {
 function report(diagnostics, compiled) {
   const lines = [];
   const mainMissing = diagnostics.some((d) => d.file === 'BojMain.java' || /should be declared in a file named/.test(d.message));
-  if (mainMissing) lines.push('error: 클래스 이름은 Main이어야 합니다 (public class Main, BOJ와 같음).');
+  if (mainMissing) lines.push('error: the class must be named Main (public class Main, as on BOJ).');
   for (const d of diagnostics) {
     if (d.file === 'BojMain.java') continue;
     const severity = d.severity === 'error' ? 'error' : d.severity === 'warning' ? 'warning' : 'note';
@@ -61,11 +61,11 @@ function report(diagnostics, compiled) {
       lines.push(`Main.java:${d.line}:${d.col ?? 1}: ${severity}: ${d.message}`);
     } else if (d.type === 'teavm') {
       // The class library is a subset of Java's: the program uses something it lacks.
-      lines.push(`${severity}: 이 실행 환경에서 지원하지 않는 기능입니다 (BOJ에서는 될 수 있음): ${d.message} [${d.file}:${d.line}]`);
+      lines.push(`${severity}: not supported by this runtime (may work on BOJ): ${d.message} [${d.file}:${d.line}]`);
     } else {
       lines.push(`${d.file}:${d.line}: ${severity}: ${d.message}`);
     }
   }
-  if (!compiled && !lines.length) lines.push('error: 컴파일하지 못했습니다.');
+  if (!compiled && !lines.length) lines.push('error: compilation failed.');
   return lines.join('\n');
 }

@@ -21,7 +21,7 @@ function findChromium() {
       }
     }
   }
-  throw new Error('Chromium을 찾지 못했습니다 (CHROME_PATH를 지정하세요).');
+  throw new Error('Chromium was not found (set CHROME_PATH).');
 }
 
 const profile = mkdtempSync(join(tmpdir(), 'boj-icons-'));

@@ -19,7 +19,7 @@ for (const [key, initial] of Object.entries({ dark: false, autocomplete: true })
       timer = setTimeout(async () => {
         const { templates: stored = {} } = await chrome.storage.sync.get('templates');
         await chrome.storage.sync.set({ templates: { ...stored, [kind]: area.value } });
-        saved.textContent = '저장됨';
+        saved.textContent = 'Saved';
         setTimeout(() => { saved.textContent = ''; }, 1500);
       }, 400);
     };

@@ -1,4 +1,4 @@
-// "템플릿" button: replaces the editor contents with the code template for the selected
+// "Template" button: replaces the editor contents with the code template for the selected
 // language (C / C++ / Java / Python; templates are edited in the extension settings).
 BOJ.codeTemplate = (() => {
   const { el, BUTTON_STYLE } = BOJ.dom;
@@ -27,20 +27,20 @@ BOJ.codeTemplate = (() => {
   }
 
   const button = el('button', BUTTON_STYLE, {
-    textContent: '템플릿',
-    title: '선택한 언어의 템플릿으로 바꿉니다 (되돌리기 가능 · 템플릿은 확장 설정에서 수정)',
+    textContent: 'Template',
+    title: 'Replace the code with the selected language\'s template (can be undone · edit templates in the extension settings)',
   });
   button.onclick = async () => {
     await load();
     const template = forLanguage();
     if (!template?.trim()) {
-      BOJ.toast('C / C++ / Java / Python 언어를 고르면 템플릿을 넣을 수 있어요 (템플릿이 비어 있으면 넣지 않아요)', [['닫기']], NOTICE_MS);
+      BOJ.toast('Pick C, C++, Java or Python to insert a template (an empty template is not inserted)', [['Close']], NOTICE_MS);
       return;
     }
     const before = await BOJ.page.getSource();
     apply(template);
     if (before?.trim() && before.trim() !== template.trim()) {
-      BOJ.toast('템플릿으로 바꿨어요', [['되돌리기', () => BOJ.page.setSource(before)]], NOTICE_MS);
+      BOJ.toast('Replaced with the template', [['Undo', () => BOJ.page.setSource(before)]], NOTICE_MS);
     }
   };
 

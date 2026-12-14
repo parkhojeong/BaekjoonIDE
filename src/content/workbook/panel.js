@@ -6,7 +6,7 @@
   const { groups, sources, shortcuts } = BOJ.workbook;
   const { note, openLink, linkRow, smallButton, section, loadCollapsed } = BOJ.workbook.widgets;
 
-  const toggle = el('button', BUTTON_STYLE, { textContent: '📚 문제집', title: '그룹 문제집 보기' });
+  const toggle = el('button', BUTTON_STYLE, { textContent: '📚 Workbooks', title: 'Group workbooks and shortcuts' });
   const toolbarRow = document.getElementById('boj-panel-buttons'); // submit/toolbar.js
   if (toolbarRow) toolbarRow.prepend(toggle);
   else {
@@ -23,8 +23,8 @@
   const body = el('div', { flex: '1', overflowY: 'auto', padding: '8px 12px' });
   const foot = el('form', { display: 'flex', gap: '6px', padding: '8px 12px', borderTop: '1px solid #ddd', margin: '0' });
   const groupInput = el('input', { flex: '1', padding: '4px 6px', border: '1px solid #ccc', borderRadius: '4px' },
-    { placeholder: '그룹 번호나 주소 (예: 25455)' });
-  foot.append(groupInput, el('button', { padding: '4px 10px', cursor: 'pointer' }, { textContent: '그룹 추가', type: 'submit' }));
+    { placeholder: 'Group number or address (e.g. 25455)' });
+  foot.append(groupInput, el('button', { padding: '4px 10px', cursor: 'pointer' }, { textContent: 'Add group', type: 'submit' }));
   panel.append(body, foot);
   document.body.append(panel);
   const isOpen = () => panel.style.display !== 'none';
@@ -36,35 +36,35 @@
     let sec;
     const age = el('span', { color: '#aaa', fontSize: '11px', fontWeight: 'normal', whiteSpace: 'nowrap' });
     const load = (forceLoad) => {
-      sec.content.replaceChildren(note('불러오는 중…'));
+      sec.content.replaceChildren(note('Loading…'));
       sources.groupWorkbooks(g.gid, forceLoad).then(({ workbooks, groupName, at }) => {
         age.textContent = ago(at);
-        age.title = `${ago(at)} 불러온 목록 · ↻로 새로 불러오기`;
+        age.title = `List loaded ${ago(at)} · ↻ reloads it`;
         if (groupName && groupName !== g.name) {
           sec.title.textContent = `👥 ${groupName}`;
           groups.rename(g.gid, groupName);
         }
         sec.content.replaceChildren(...(workbooks.length
           ? workbooks.map((w) => linkRow(w.href, w.title))
-          : [note('문제집이 없거나 볼 수 없어요 (그룹 멤버인지 확인)')]));
+          : [note('No workbooks, or you cannot see them (are you a member of the group?)')]));
       }).catch((e) => {
-        sec.content.replaceChildren(note(`불러오지 못했어요: ${e.message}`, '#c62828'));
+        sec.content.replaceChildren(note(`Could not load: ${e.message}`, '#c62828'));
       });
     };
     sec = section(`group:${g.gid}`, `👥 ${g.name}`, [
       age,
-      openLink(`/group/workbook/${g.gid}`, '그룹 문제집 페이지 열기'),
-      smallButton('↻', '새로 불러오기', () => load(true)),
-      smallButton('✕', '목록에서 빼기', () => groups.remove(g.gid).then(() => render())),
+      openLink(`/group/workbook/${g.gid}`, 'Open the group\'s workbook page'),
+      smallButton('↻', 'Reload', () => load(true)),
+      smallButton('✕', 'Remove from the list', () => groups.remove(g.gid).then(() => render())),
     ], () => queueMicrotask(() => load(false)));
     return sec;
   }
 
-  // ⭐ 바로가기: workbooks added by hand. On a workbook's own page, a button adds (or
+  // ⭐ Shortcuts: workbooks added by hand. On a workbook's own page, a button adds (or
   // removes) that workbook.
   async function shortcutSection() {
     const [list, here] = [await shortcuts.list(), shortcuts.current()];
-    const sec = section('shortcuts', '⭐ 바로가기', []);
+    const sec = section('shortcuts', '⭐ Shortcuts', []);
     if (here) {
       const added = await shortcuts.has(here.href);
       sec.content.append(el('button', {
@@ -73,14 +73,14 @@
         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
       }, {
         type: 'button',
-        textContent: added ? `✓ 추가됨: ${here.title} (눌러서 빼기)` : `＋ 이 문제집 추가: ${here.title}`,
+        textContent: added ? `✓ Added: ${here.title} (click to remove)` : `＋ Add this workbook: ${here.title}`,
         onclick: () => (added ? shortcuts.remove(here.href) : shortcuts.add(here)).then(() => render()),
       }));
     }
     sec.content.append(...(list.length
       ? list.map((w) => linkRow(w.href, w.title,
-        smallButton('✕', '바로가기에서 빼기', () => shortcuts.remove(w.href).then(() => render()))))
-      : here ? [] : [note('문제집 페이지(/workbook/view/…)에서 이 창을 열면 바로가기로 추가할 수 있어요.')]));
+        smallButton('✕', 'Remove the shortcut', () => shortcuts.remove(w.href).then(() => render()))))
+      : here ? [] : [note('Open this window on a workbook page (/workbook/view/…) to add it as a shortcut.')]));
     return sec;
   }
 
@@ -90,8 +90,8 @@
     const starred = await shortcutSection();
     const nodes = [starred.head, starred.content];
     if (!groupList.length) {
-      const empty = section('groups-empty', '👥 그룹', []);
-      empty.content.append(note('그룹 페이지에 들어가면 자동으로 추가돼요. 아래에서 번호로 추가할 수도 있어요.'));
+      const empty = section('groups-empty', '👥 Groups', []);
+      empty.content.append(note('A group is added when you visit one of its pages. You can also add one by number below.'));
       nodes.push(empty.head, empty.content);
     }
     for (const g of groupList) {

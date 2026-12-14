@@ -11,7 +11,7 @@ BOJ.workbook.sources = (() => {
     return cached(cache[gid], force, async () => {
       const { res, doc } = await fetchDoc(`/group/workbook/${gid}`);
       if (/\/login/.test(res.url) || doc.querySelector('form[action*="login"] input[name="login_user_id"]')) {
-        throw new Error('로그인이 필요해요');
+        throw new Error('you need to log in');
       }
       // Any workbook link in the page body (layout-agnostic: the exact group page markup may vary).
       const seen = new Set();
