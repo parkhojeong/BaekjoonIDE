@@ -8,6 +8,6 @@ version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' manifest.json | head -1)
 out="dist/bojx-$version.zip"
 mkdir -p dist
 rm -f "$out"
-zip -r -q -X "$out" manifest.json THIRD_PARTY_NOTICES.md src clang vendor icons \
+zip -r -q -X "$out" manifest.json THIRD_PARTY_NOTICES.md licenses src clang vendor icons \
   -x '*.DS_Store' -x 'icons/icon.svg' -x 'vendor/teavm/patch-sdk.py' -x 'clang/README-yowasp.md'
 echo "$out ($(du -h "$out" | cut -f1))"
