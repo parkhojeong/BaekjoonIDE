@@ -259,7 +259,7 @@ if (warmFiles.length) {
   }
 }
 
-// ---- code completion: ask the way the editor does (page/autocomplete.js) and check the names
+// ---- code completion: ask the way the editor does (features/autocomplete/list.page.js) and check the names
 if (completions.length) {
   await send('Page.navigate', { url: 'https://www.acmicpc.net/submit/999' });
   await until(`${BUTTONS}.length`, 30000);
@@ -438,7 +438,7 @@ if (shortcutTest) {
 if (cleanupTest) {
   total++;
   let problem = null;
-  const offscreenOpen = async () => (await targets()).some((t) => t.url.includes('/src/offscreen/offscreen.html'));
+  const offscreenOpen = async () => (await targets()).some((t) => t.url.includes('/src/runtimes/offscreen.html'));
   const waitFor = async (check, ms) => {
     for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) if (await check()) return true;
     return false;

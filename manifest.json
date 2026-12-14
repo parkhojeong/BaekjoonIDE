@@ -34,7 +34,7 @@
         "https://acmicpc.net/*"
       ],
       "js": [
-        "src/content/dark-mode.js"
+        "src/features/dark-mode/dark-mode.js"
       ],
       "run_at": "document_start"
     },
@@ -44,8 +44,8 @@
         "https://acmicpc.net/problem/*"
       ],
       "js": [
-        "src/content/common/problem-cache.js",
-        "src/content/problem/save.js"
+        "src/features/problem/problem-cache.js",
+        "src/features/problem/save-on-visit.js"
       ],
       "run_at": "document_start"
     },
@@ -55,7 +55,7 @@
         "https://acmicpc.net/*"
       ],
       "js": [
-        "src/content/common/dom.js"
+        "src/core/dom.js"
       ]
     },
     {
@@ -64,28 +64,28 @@
         "https://acmicpc.net/submit/*"
       ],
       "js": [
-        "src/shared/templates.js",
-        "src/content/common/problem-cache.js",
-        "src/content/submit/problem.js",
-        "src/content/submit/page-bridge.js",
-        "src/content/submit/language.js",
-        "src/content/submit/problem-language.js",
-        "src/content/submit/problem-panel.js",
-        "src/content/submit/toolbar.js",
-        "src/content/submit/result-box.js",
-        "src/content/submit/diagnostics.js",
-        "src/content/submit/code-job.js",
-        "src/content/submit/custom-tests.js",
-        "src/content/submit/custom-tests-editor.js",
-        "src/content/submit/syntax-check.js",
-        "src/content/submit/run-report.js",
-        "src/content/submit/example-run.js",
-        "src/content/submit/toast.js",
-        "src/content/submit/draft-store.js",
-        "src/content/submit/draft-menu.js",
-        "src/content/submit/code-template.js",
-        "src/content/submit/drafts.js",
-        "src/content/submit/autocomplete.js"
+        "src/core/page-bridge.js",
+        "src/core/language.js",
+        "src/core/toolbar.js",
+        "src/core/result-box.js",
+        "src/core/toast.js",
+        "src/features/templates/templates.js",
+        "src/features/problem/problem-cache.js",
+        "src/features/problem/problem.js",
+        "src/features/problem/language-switch.js",
+        "src/features/problem/panel.js",
+        "src/features/check-run/diagnostics.js",
+        "src/features/check-run/code-job.js",
+        "src/features/check-run/custom-tests.js",
+        "src/features/check-run/custom-tests-editor.js",
+        "src/features/check-run/syntax-check.js",
+        "src/features/check-run/run-report.js",
+        "src/features/check-run/example-run.js",
+        "src/features/drafts/draft-store.js",
+        "src/features/drafts/draft-menu.js",
+        "src/features/templates/code-template.js",
+        "src/features/drafts/drafts.js",
+        "src/features/autocomplete/autocomplete.js"
       ]
     },
     {
@@ -94,10 +94,10 @@
         "https://acmicpc.net/submit/*"
       ],
       "js": [
-        "src/page/mathjax.js",
-        "src/page/editor.js",
-        "src/page/comment-toggle.js",
-        "src/page/autocomplete.js"
+        "src/features/problem/mathjax.page.js",
+        "src/core/editor.page.js",
+        "src/features/comment-toggle/comment-toggle.page.js",
+        "src/features/autocomplete/list.page.js"
       ],
       "world": "MAIN"
     },
@@ -107,12 +107,12 @@
         "https://acmicpc.net/*"
       ],
       "js": [
-        "src/content/workbook/store.js",
-        "src/content/workbook/groups.js",
-        "src/content/workbook/shortcuts.js",
-        "src/content/workbook/sources.js",
-        "src/content/workbook/widgets.js",
-        "src/content/workbook/panel.js"
+        "src/features/workbook/store.js",
+        "src/features/workbook/groups.js",
+        "src/features/workbook/shortcuts.js",
+        "src/features/workbook/sources.js",
+        "src/features/workbook/widgets.js",
+        "src/features/workbook/panel.js"
       ]
     }
   ],
