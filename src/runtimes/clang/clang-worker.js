@@ -2,9 +2,9 @@
 //   op 'check'    -> syntax check only
 //   op 'complete' -> code completion at line:col (clang's -code-completion-at), see below
 //   op 'compile'  -> build a WASI program, returned as wasm bytes
-import { runClang } from '../../../clang/bundle.js';
+import { runClang } from '../../../third_party/clang/bundle.js';
 
-const shim = fetch(new URL('../../../clang/include/bits/stdc++.h', import.meta.url)).then((r) => r.text());
+const shim = fetch(new URL('../../../third_party/clang/include/bits/stdc++.h', import.meta.url)).then((r) => r.text());
 
 // Large shadow stack for recursive solutions. The browser's own call-stack limit
 // still caps real recursion depth (roughly 10^4 frames); see run-worker.js.

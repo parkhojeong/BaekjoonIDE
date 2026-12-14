@@ -1,16 +1,16 @@
 // Runs one Python program with the given stdin, on Pyodide (CPython built for
-// WebAssembly, in vendor/pyodide). Started fresh for every run, like run-worker.js, so the
+// WebAssembly, in third_party/pyodide). Started fresh for every run, like run-worker.js, so the
 // page can terminate() it on timeout. Python starts loading as soon as the Worker starts,
 // before its one request comes: the page keeps spare Workers ready (../run-once.js).
 //   op 'check' -> syntax check only: { ok, output }
 //   op 'run'   -> { started } once Python is loaded, output chunks while it runs, then the
 //                 result ({ compileError } instead when the code doesn't parse)
-import { loadPyodide } from '../../../vendor/pyodide/pyodide.mjs';
+import { loadPyodide } from '../../../third_party/pyodide/pyodide.mjs';
 
 const LIMIT = 1024 * 1024; // per stream; beyond this output is dropped and marked truncated
 const FILE = 'Main.py';
 
-const loading = loadPyodide({ indexURL: new URL('../../../vendor/pyodide/', import.meta.url).href });
+const loading = loadPyodide({ indexURL: new URL('../../../third_party/pyodide/', import.meta.url).href });
 loading.catch(() => {}); // reported when the request comes
 
 // Python side: check() and run() return JSON.

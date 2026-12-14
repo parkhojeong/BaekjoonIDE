@@ -1,7 +1,7 @@
 // Runs one compiled Java program (a TeaVM WebAssembly module from compile-worker.js)
 // with the given stdin. Started fresh for every run so the page can terminate() it on
 // timeout. Posts { started }, output chunks while it runs, then the result.
-import { load } from '../../../vendor/teavm/teavm-runtime.js';
+import { load } from '../../../third_party/teavm/teavm-runtime.js';
 
 const LIMIT = 1024 * 1024; // per stream; beyond this output is dropped and marked truncated
 const EAGER_CHUNKS = 200;  // first lines are sent as they come, later output in blocks

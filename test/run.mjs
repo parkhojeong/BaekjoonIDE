@@ -73,8 +73,8 @@ if (!cases.length && !completions.length && !editorTests.length && !warmFiles.le
 
 // ---- fake BOJ pages: /submit/<n> and /problem/<n> for the n-th case (from 1000)
 const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-// The submit page gets a real CodeMirror 5 editor (test/vendor/codemirror), as on BOJ.
-const vendored = (file) => readFileSync(join(ROOT, 'test', 'vendor', 'codemirror', file), 'utf8').replaceAll('</script', '<\\/script');
+// The submit page gets a real CodeMirror 5 editor (test/third_party/codemirror), as on BOJ.
+const vendored = (file) => readFileSync(join(ROOT, 'test', 'third_party', 'codemirror', file), 'utf8').replaceAll('</script', '<\\/script');
 const SUBMIT = `<!doctype html><html><head><meta charset="utf-8"><title>Submit</title><style>${vendored('codemirror.css')}</style></head><body>
 <select id="language" name="language">${Object.values(LANGUAGES).map((l) => `<option>${l}</option>`).join('')}</select>
 <textarea id="source" name="source"></textarea>

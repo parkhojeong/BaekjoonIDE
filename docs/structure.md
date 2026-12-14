@@ -88,11 +88,11 @@ test/
   cases/<name>/              examples (N.in, N.out) and solutions per kind of problem
   completions.mjs            completion cases (what must be offered where)
   editor.mjs                 typing into the editor: completion list, toggle
-  vendor/codemirror/         CodeMirror 5 for the test page
+  third_party/codemirror/         CodeMirror 5 for the test page
 licenses/                    third-party license texts (listed in THIRD_PARTY_NOTICES.md)
 icons/                       icons (icon.svg → scripts/render-icons.mjs → PNG)
 scripts/package.sh           builds the zip for the store
-clang/, vendor/              third-party software
+clang/, third_party/              third-party software
 ```
 
 ## Adding things
@@ -100,4 +100,4 @@ clang/, vendor/              third-party software
 - **A feature**: a new folder in `src/features/`, with its files added to `manifest.json` after the `core` files it uses.
 - **A language**: a new folder in `src/runtimes/` whose `index.js` exports `{ check, run, complete, isWarm }`, one line in `runtimes/offscreen.js`, and its submit-form names in `core/language.js`.
 
-Where `clang/` and `vendor/` come from, and their licenses, is in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+Where the software in `third_party/` comes from, and their licenses, is in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).

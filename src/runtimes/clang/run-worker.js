@@ -4,7 +4,7 @@
 // Output is also streamed to the page as it is written ({ chunk }), so that what a
 // program printed before being killed for a timeout is not lost: debug prints matter
 // most exactly when a program hangs.
-import { WASI, File, OpenFile, ConsoleStdout } from '../../../vendor/wasi-shim.js';
+import { WASI, File, OpenFile, ConsoleStdout } from '../../../third_party/wasi-shim.js';
 
 const LIMIT = 1024 * 1024; // per stream; beyond this output is dropped and marked truncated
 

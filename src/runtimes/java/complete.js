@@ -1,7 +1,7 @@
 // Code completion for Java. The in-browser javac has no completion interface, so this
 // works it out itself, well enough for contest code:
 //   - what the library offers comes from the class stubs javac compiles against
-//     (vendor/teavm/compile-classlib-teavm.bin: names, generic signatures), plus the
+//     (third_party/teavm/compile-classlib-teavm.bin: names, generic signatures), plus the
 //     replacement classes in ./java/ (Scanner, ...), read from their source;
 //   - what the program declares (variables, fields, methods, classes) comes from a rough
 //     scan of the source, not a real parser;
@@ -198,7 +198,7 @@ function readClass(bytes) {
 // name ("java/util/Map$Entry") -> class, from the stubs. Loaded once.
 let library = null;
 async function loadLibrary() {
-  const url = new URL('../../../vendor/teavm/compile-classlib-teavm.bin', import.meta.url);
+  const url = new URL('../../../third_party/teavm/compile-classlib-teavm.bin', import.meta.url);
   const stream = (await fetch(url)).body.pipeThrough(new DecompressionStream('gzip'));
   const data = new Uint8Array(await new Response(stream).arrayBuffer());
   const view = new DataView(data.buffer);

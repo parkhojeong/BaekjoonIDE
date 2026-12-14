@@ -25,4 +25,4 @@ EXTENSION_DIR=<folder the zip was unpacked to> node test/run.mjs
 
 Put the examples (`1.in`, `1.out`, …) and solutions (any of `Main.java`, `main.py`, `main.cpp`, `main.c`) in `test/cases/<name>/`. For a case that must fail, write a regular expression the result has to match in `expect.txt`.
 
-Completion cases are in `test/completions.mjs` (what must be offered where) and `test/editor.mjs` (typing into the editor and checking the list, keys and toggle). The editor on the test page is CodeMirror 5 (MIT) from `test/vendor/codemirror/`.
+Completion cases are in `test/completions.mjs` (what must be offered where) and `test/editor.mjs` (typing into the editor and checking the list, keys and toggle). The editor on the test page is CodeMirror 5 (MIT) from `test/third_party/codemirror/`.

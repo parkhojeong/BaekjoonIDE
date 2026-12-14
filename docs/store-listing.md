@@ -68,7 +68,7 @@ On the submit page of Baekjoon Online Judge (acmicpc.net), write code next to th
 ## What a review may ask about
 
 - The package is large (about 36 MB, about 120 MB unpacked, mostly clang). That is within the limit (2 GB), but the review may take longer.
-- `vendor/pyodide/pyodide.mjs` still contains the address of Pyodide's default CDN as a string. The extension always tells Pyodide to use the files in the package, so no request goes to that address. That is the answer if asked.
+- `third_party/pyodide/pyodide.mjs` still contains the address of Pyodide's default CDN as a string. The extension always tells Pyodide to use the files in the package, so no request goes to that address. That is the answer if asked.
 - The name contains "Baekjoon". The description says the extension is not official.
 
 ## Steps

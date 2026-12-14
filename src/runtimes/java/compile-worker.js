@@ -1,13 +1,13 @@
 // Compiles a Java program to WebAssembly: javac and TeaVM, both inside one wasm module
-// (vendor/teavm). One compilation per Worker: reusing the compiler module for several
+// (third_party/teavm). One compilation per Worker: reusing the compiler module for several
 // builds makes it crash, so the page starts a fresh Worker each time. The compiler starts
 // loading as soon as the Worker starts, before its one request comes: the page keeps a
 // spare Worker ready (../run-once.js).
 //   { code } -> { ok, output, wasm? }   output: "Main.java:L:C: error: ..." lines
-import { load } from '../../../vendor/teavm/teavm-runtime.js';
+import { load } from '../../../third_party/teavm/teavm-runtime.js';
 import { rewriteJava } from './rewrite.js';
 
-const TEAVM = new URL('../../../vendor/teavm/', import.meta.url);
+const TEAVM = new URL('../../../third_party/teavm/', import.meta.url);
 // Replacement classes compiled together with the user's Main (see rewrite.js).
 const SUPPORT = ['BojIO', 'BojMain', 'BojFormat', 'Scanner', 'InputStreamReader', 'OutputStreamWriter'];
 
