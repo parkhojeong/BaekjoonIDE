@@ -1,15 +1,27 @@
 {
   "manifest_version": 3,
-  "name": "boj-extension",
+  "name": "bojx - 백준 제출 도우미",
   "version": "1.9",
   "description": "백준 제출 페이지 문제 패널, C/C++/Python/Java 문법 검사·예제 실행, 임시저장, 템플릿, 자동완성, 그룹 문제집 목록, 다크모드.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "homepage_url": "https://github.com/parkhojeong/boj-extension",
+  "minimum_chrome_version": "116",
   "permissions": [
     "storage",
     "offscreen"
   ],
   "action": {
     "default_title": "BOJ 설정",
-    "default_popup": "src/options/options.html"
+    "default_popup": "src/options/options.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "options_ui": {
     "page": "src/options/options.html",
@@ -109,5 +121,6 @@
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
-  }
+  },
+  "short_name": "bojx"
 }

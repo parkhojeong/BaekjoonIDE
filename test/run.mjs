@@ -26,6 +26,8 @@ import EDITOR from './editor.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const CASES = join(ROOT, 'test', 'cases');
+// EXTENSION_DIR: test another copy of the extension, e.g. an unpacked store package.
+const EXTENSION = process.env.EXTENSION_DIR ?? ROOT;
 const LANGUAGES = { 'main.c': 'C11', 'main.cpp': 'C++17', 'main.py': 'Python 3', 'Main.java': 'Java 11', 'Main.kt': 'Kotlin (JVM)', 'pypy.py': 'PyPy3' };
 const filter = process.argv[2] ?? '';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -118,7 +120,7 @@ function page(url) {
 // ---- browser (Chrome DevTools Protocol over a WebSocket)
 const profile = mkdtempSync(join(tmpdir(), 'boj-extension-test-'));
 const chrome = spawn(findChromium(), ['--headless=new', `--user-data-dir=${profile}`, '--remote-debugging-port=0',
-  `--load-extension=${ROOT}`, `--disable-extensions-except=${ROOT}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  `--load-extension=${EXTENSION}`, `--disable-extensions-except=${EXTENSION}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 const finish = (code) => {
   chrome.kill();
   try { rmSync(profile, { recursive: true, force: true }); } catch {}

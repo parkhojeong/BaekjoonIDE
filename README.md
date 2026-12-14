@@ -91,6 +91,14 @@ Windows/Linux에서는 `⌘` 대신 `Ctrl`입니다.
 
 코드 구조는 [docs/structure.md](docs/structure.md)에 있습니다.
 
+### 스토어 패키지
+
+```
+sh scripts/package.sh        # dist/bojx-<버전>.zip (테스트·문서 제외)
+```
+
+등록에 쓰는 문구와 권한 사유는 [docs/store-listing.md](docs/store-listing.md), 개인정보처리방침은 [docs/privacy.md](docs/privacy.md)에 있습니다. 서드파티 라이선스 표는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)입니다.
+
 ### 테스트
 
 ```

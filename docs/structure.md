@@ -53,6 +53,8 @@ test/
   completions.mjs            자동완성 케이스 (어디서 무엇이 나와야 하는지)
   editor.mjs                 편집기에 입력해 자동완성 목록·토글 확인
   vendor/codemirror/         테스트 페이지용 CodeMirror 5
+icons/                       아이콘 (icon.svg → scripts/render-icons.mjs → PNG)
+scripts/package.sh           스토어에 올릴 zip 만들기
 clang/, vendor/              서드파티
 ```
 
