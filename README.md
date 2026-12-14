@@ -87,6 +87,10 @@ Checking and running happen in WebAssembly runtimes inside the browser (clang fo
 
 The full table is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the license texts are in `licenses/`; both go into the package.
 
+## License
+
+The extension's own code is under the [Apache License 2.0](LICENSE) (copyright notice in [NOTICE](NOTICE)). The bundled third-party software in `clang/` and `vendor/` (and CodeMirror in `test/vendor/`) stays under its own licenses, listed above.
+
 ## Development
 
 The code layout is described in [docs/structure.md](docs/structure.md).

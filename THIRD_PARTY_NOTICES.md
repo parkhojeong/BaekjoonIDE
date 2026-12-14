@@ -26,4 +26,5 @@ Changes made by this extension:
   names corrected (`getMessage`, `getClass`, `StringBuilder.append`, ...); the script that
   does it is `vendor/teavm/patch-sdk.py` in the source repository.
 
+The extension's own code is under the Apache License 2.0 (see `LICENSE` and `NOTICE`).
 Source of this extension: https://github.com/parkhojeong/boj-extension
