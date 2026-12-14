@@ -100,4 +100,4 @@ clang/, vendor/              third-party software
 - **A feature**: a new folder in `src/features/`, with its files added to `manifest.json` after the `core` files it uses.
 - **A language**: a new folder in `src/runtimes/` whose `index.js` exports `{ check, run, complete, isWarm }`, one line in `runtimes/offscreen.js`, and its submit-form names in `core/language.js`.
 
-Where `clang/` and `vendor/` come from, and their licenses, is in the [README](../README.md#third-party-software).
+Where `clang/` and `vendor/` come from, and their licenses, is in the [README](../README.md#서드파티).
