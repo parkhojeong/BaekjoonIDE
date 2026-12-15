@@ -1,4 +1,5 @@
-// Problem panel: shows the problem on the left side of the submit page.
+// Problem panel: shows the problem on the left side of the submit page, and in its other
+// tab my submissions to it (submissions.js).
 //
 // BOJ sends X-Frame-Options: DENY, so an iframe stays blank. The problem page is fetched
 // instead, or taken from the copy stored when it was visited (problem.js), and its body
@@ -17,7 +18,35 @@
     position: 'fixed', top: 0, left: 0, width: W(), height: '100vh',
     overflowY: 'auto', boxSizing: 'border-box', padding: '16px 20px',
     borderRight: '1px solid #ccc', background: '#fff', zIndex: 99999,
-  }, { id: 'boj-problem-panel', textContent: 'Loading the problem…' });
+  }, { id: 'boj-problem-panel' });
+
+  // Tabs: the problem, and my submissions to it. The row stays at the top while scrolling,
+  // clear of the toggle button.
+  const tabRow = el('div', {
+    position: 'sticky', top: '-16px', zIndex: 1, display: 'flex', gap: '2px',
+    margin: '-16px -20px 10px', padding: '10px 130px 6px 16px', background: '#fff', borderBottom: '1px solid #eee',
+  }, { id: 'boj-problem-tabs' });
+  const problemView = el('div', null, { textContent: 'Loading the problem…' });
+  const submissionsView = el('div', { display: 'none' }, { id: 'boj-submissions' });
+  const tabButtons = {};
+  let submissions = null;
+  function showTab(name) {
+    problemView.style.display = name === 'problem' ? '' : 'none';
+    submissionsView.style.display = name === 'submissions' ? '' : 'none';
+    for (const [key, b] of Object.entries(tabButtons)) {
+      const on = key === name;
+      Object.assign(b.style, { background: on ? 'rgba(0,118,192,.12)' : 'none', color: on ? '#0076c0' : '#555', fontWeight: on ? 'bold' : '' });
+    }
+    if (name === 'submissions') submissions?.refresh();
+  }
+  for (const [name, label] of [['problem', 'Problem'], ['submissions', 'Submissions']]) {
+    tabButtons[name] = el('button', {
+      padding: '4px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer', font: '13px sans-serif',
+    }, { textContent: label, onclick: () => showTab(name) });
+    tabRow.append(tabButtons[name]);
+  }
+  panel.append(tabRow, problemView, submissionsView);
+  showTab('problem');
 
   const toggle = el('button', {
     position: 'fixed', top: '16px', zIndex: 100000,
@@ -111,7 +140,7 @@
 
       const info = doc.getElementById('problem-info');
       const bodyCopy = document.importNode(body, true);
-      panel.replaceChildren(title, ...(info ? [document.importNode(info, true)] : []), bodyCopy);
+      problemView.replaceChildren(title, ...(info ? [document.importNode(info, true)] : []), bodyCopy);
 
       BOJ.problemLanguage.addSwitch(doc, bodyCopy, link, title);
       // Formulas: src/page/mathjax.js typesets the panel with the page's own MathJax.
@@ -119,7 +148,7 @@
     } catch (e) {
       failed = true;
       const open = el('a', null, { href: `/problem/${id}`, target: '_blank', textContent: 'Open the problem page' });
-      panel.replaceChildren(`Could not load the problem: ${e.message} `, el('br'), open, reloadButton());
+      problemView.replaceChildren(`Could not load the problem: ${e.message} `, el('br'), open, reloadButton());
     }
   }
   // Opening the problem page (in another tab) stores it; show it then.
@@ -146,4 +175,16 @@
   }
 
   render();
+
+  // My submissions. Coming back to this page right after submitting (with the newest still
+  // being judged) opens their tab; it is read again whenever the page is shown again.
+  let first = true;
+  submissions = BOJ.submissions.mount(submissionsView, id, (rows) => {
+    if (first && rows[0]?.pending) showTab('submissions');
+    first = false;
+  });
+  addEventListener('pageshow', (e) => { if (e.persisted) { first = true; submissions.refresh(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && submissionsView.style.display !== 'none') submissions.refresh();
+  });
 })();

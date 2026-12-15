@@ -74,6 +74,7 @@
         "src/features/problem/problem-cache.js",
         "src/features/problem/problem.js",
         "src/features/problem/language-switch.js",
+        "src/features/problem/submissions.js",
         "src/features/problem/panel.js",
         "src/features/check-run/diagnostics.js",
         "src/features/check-run/code-job.js",

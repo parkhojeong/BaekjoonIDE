@@ -40,6 +40,7 @@ src/
       problem-cache.js         stored problem pages (the last 100; lets the submit page skip asking BOJ)
       save-on-visit.js         problem page: stores the problem when it is opened
       panel.js                 the panel              + language-switch.js (Korean / English)
+      submissions.js           its Submissions tab: my submissions, read from BOJ's status page
       mathjax.page.js          typesets formulas with the page's MathJax
     check-run/               Run   (uses problem for the examples)
       code-job.js              running a job with the editor's code

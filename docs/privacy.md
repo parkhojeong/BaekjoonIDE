@@ -20,7 +20,7 @@ If Chrome sync is on, Chrome syncs the settings through your Google account. Tha
 
 ## Network requests
 
-- The only requests the extension makes are to acmicpc.net itself, the site you are looking at (a problem's page, a group's workbook list page). They are made with your existing session; the extension does not read or store your ID, password or cookies.
+- The only requests the extension makes are to acmicpc.net itself, the site you are looking at (a problem's page, your submissions to it on the status page, a group's workbook list page). They are made with your existing session. To ask for your own submissions, the extension reads your BOJ username from the page's top bar and puts it in that request; it does not store it, and it does not read or store your password or cookies.
 - Running examples and autocomplete are done inside the browser by the compilers and interpreters bundled with the extension (WebAssembly). Your code never leaves the device.
 - No analytics, ads or tracking. No code is downloaded from outside and run.
 
