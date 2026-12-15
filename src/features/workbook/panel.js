@@ -6,7 +6,7 @@
   const { groups, sources, shortcuts } = BOJ.workbook;
   const { note, openLink, linkRow, smallButton, section, loadCollapsed } = BOJ.workbook.widgets;
 
-  const toggle = el('button', BUTTON_STYLE, { textContent: '📚 Workbooks', title: 'Group workbooks and shortcuts' });
+  const toggle = el('button', BUTTON_STYLE, { textContent: '📚 문제집', title: 'Group workbooks and shortcuts' });
   const toolbarRow = document.getElementById('boj-panel-buttons'); // core/toolbar.js
   if (toolbarRow) toolbarRow.prepend(toggle);
   else {

@@ -373,8 +373,8 @@ if (workbookTest) {
   let problem = null;
   try {
     await send('Page.navigate', { url: 'https://www.acmicpc.net/group/workbook/7' }); // registers the group
-    const TOGGLE = `[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Workbooks'))`;
-    if (!await until(TOGGLE, 15000)) throw new Error('the 📚 Workbooks button is missing');
+    const TOGGLE = `[...document.querySelectorAll('button')].find((b) => b.textContent.includes('문제집'))`;
+    if (!await until(TOGGLE, 15000)) throw new Error('the 📚 문제집 button is missing');
     await sleep(300);
     requested.length = 0;
     await evaluate(`${TOGGLE}.click()`);
@@ -404,7 +404,7 @@ if (shortcutTest) {
   const SHORTCUTS = `[...document.querySelectorAll('a[href="/workbook/view/1152"]')].map((a) => a.textContent).join()`;
   const openWindow = async (url) => {
     await send('Page.navigate', { url });
-    if (!await until(TOGGLE, 15000)) throw new Error('the 📚 Workbooks button is missing');
+    if (!await until(TOGGLE, 15000)) throw new Error('the 📚 문제집 button is missing');
     await sleep(300);
     await evaluate(`${TOGGLE}.click()`);
     if (!await until(`document.body.innerText.includes('Shortcuts')`, 5000)) throw new Error('the Shortcuts section is missing');
