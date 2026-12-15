@@ -119,10 +119,18 @@
   }));
   // Beside the panel the submit form has little room: drop BOJ's fixed page width and its
   // column of labels (문제, 언어, 소스 코드 ...) on the left, so the form starts at the panel's edge.
+  // The problem's menu above the form (제출, 맞힌 사람, 채점 현황 ...) and the space around it
+  // are made shorter, panel or not.
   const form = document.getElementById('submit_form');
-  form?.closest('.container')?.classList.add('boj-submit-container');
+  const container = form?.closest('.container');
+  container?.classList.add('boj-submit-container');
+  container?.querySelector('ul.nav')?.classList.add('boj-problem-menu');
   document.head.append(el('style', null, {
     textContent: `
+    .boj-submit-container { padding-top: 8px !important; margin-top: 0 !important; }
+    .boj-submit-container .boj-problem-menu { margin: 0 0 8px !important; }
+    .boj-submit-container .boj-problem-menu > li > a { padding-top: 4px !important; padding-bottom: 4px !important; }
+    .boj-submit-container .boj-problem-menu ~ *, .boj-submit-container :has(> .boj-problem-menu) { margin-top: 0 !important; margin-bottom: 0 !important; }
     html.boj-problem-open .boj-submit-container { width: auto !important; max-width: none !important;
       margin: 0 !important; padding-left: 12px !important; padding-right: 16px !important; }
     html.boj-problem-open #submit_form .control-label { display: none !important; }

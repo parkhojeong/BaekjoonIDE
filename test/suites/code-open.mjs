@@ -22,6 +22,17 @@ export default () => [{
     if (place !== 'true,true,none') throw new Error(`the dropdown must sit right of the language, BOJ's row hidden: ${place}`);
     await shot('code-open');
 
+    // The problem's menu at the top: short items (it may wrap beside the panel), little space
+    // above and below it.
+    const menu = await evaluate(`(() => {
+      const m = document.querySelector('.problem-menu').getBoundingClientRect();
+      const c = document.querySelector('.boj-submit-container').getBoundingClientRect();
+      const f = document.querySelector('#submit_form').getBoundingClientRect();
+      const item = Math.max(...[...document.querySelectorAll('.problem-menu a')].map((a) => a.getBoundingClientRect().height));
+      return [Math.round(m.top - c.top), Math.round(item), Math.round(f.top - m.bottom)];
+    })()`);
+    if (menu[0] > 10 || menu[1] > 30 || menu[2] > 10) throw new Error(`the menu must be short with little space around it (above, item height, below): ${menu}`);
+
     // Beside the problem panel the form starts at the panel's edge: no fixed page width, no
     // column of labels. With the panel closed, BOJ's layout is back.
     const LEFT = `(() => {

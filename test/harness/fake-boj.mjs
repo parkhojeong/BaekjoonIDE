@@ -15,7 +15,10 @@ const vendored = (file) => read(ROOT, 'test', 'third_party', 'codemirror', file)
 const SUBMIT = `<!doctype html><html><head><meta charset="utf-8"><title>Submit</title><style>${vendored('codemirror.css')}</style></head><body>
 <script>window.submits = 0; document.addEventListener('submit', (e) => { window.submits++; e.preventDefault(); }, true);</script>
 <a class="username" href="/user/me">me</a>
-<div class="container content" style="width: 1170px; margin: 0 auto; padding: 0 15px">
+<div class="container content" style="width: 1170px; margin: 0 auto; padding: 40px 15px 0">
+<div class="row"><div class="col-md-12" style="margin-bottom: 20px"><ul class="nav nav-pills problem-menu" style="list-style: none; display: flow-root; margin: 0 0 20px; padding: 0">
+${['1000번', '제출', '맞힌 사람', '채점 현황', '내 제출', '질문 게시판'].map((t) => `<li style="float: left"><a href="#" style="display: block; padding: 10px 15px">${t}</a></li>`).join('')}
+</ul></div></div>
 <form id="submit_form" class="form-horizontal" method="post" action="/submit/0">
 <div class="form-group" style="display: flow-root"><label class="col-md-2 control-label" style="float: left; width: 16.6%">문제</label>
 <div class="col-md-10" style="float: left; width: 83.3%">1000</div></div>
