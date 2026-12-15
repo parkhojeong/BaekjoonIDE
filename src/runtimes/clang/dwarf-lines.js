@@ -10,16 +10,36 @@ function reader(bytes, pos = 0) {
   const r = {
     pos,
     u8: () => bytes[r.pos++],
-    u16: () => { const v = view.getUint16(r.pos, true); r.pos += 2; return v; },
-    u32: () => { const v = view.getUint32(r.pos, true); r.pos += 4; return v; },
+    u16: () => {
+      const v = view.getUint16(r.pos, true);
+      r.pos += 2;
+      return v;
+    },
+    u32: () => {
+      const v = view.getUint32(r.pos, true);
+      r.pos += 4;
+      return v;
+    },
     uleb: () => {
-      let result = 0, shift = 0, b;
-      do { b = bytes[r.pos++]; result += (b & 0x7f) * 2 ** shift; shift += 7; } while (b & 0x80);
+      let result = 0,
+        shift = 0,
+        b;
+      do {
+        b = bytes[r.pos++];
+        result += (b & 0x7f) * 2 ** shift;
+        shift += 7;
+      } while (b & 0x80);
       return result;
     },
     sleb: () => {
-      let result = 0, shift = 0, b;
-      do { b = bytes[r.pos++]; result += (b & 0x7f) * 2 ** shift; shift += 7; } while (b & 0x80);
+      let result = 0,
+        shift = 0,
+        b;
+      do {
+        b = bytes[r.pos++];
+        result += (b & 0x7f) * 2 ** shift;
+        shift += 7;
+      } while (b & 0x80);
       return b & 0x40 ? result - 2 ** shift : result;
     },
     str: () => {
@@ -75,17 +95,27 @@ function lineRows(data) {
     const opcodeBase = r.u8();
     const opLengths = [0];
     for (let i = 1; i < opcodeBase; i++) opLengths.push(r.u8());
-    while (r.str() !== '') { /* include_directories */ }
+    while (r.str() !== '') {
+      /* include_directories */
+    }
     const files = [null];
     for (let name; (name = r.str()) !== '';) {
-      r.uleb(); r.uleb(); r.uleb();
+      r.uleb();
+      r.uleb();
+      r.uleb();
       files.push(name);
     }
     r.pos = programStart;
 
-    let address = 0, file = 1, line = 1;
+    let address = 0,
+      file = 1,
+      line = 1;
     const emit = (end = false) => rows.push({ address, file: files[file] ?? '', line, end });
-    const reset = () => { address = 0; file = 1; line = 1; };
+    const reset = () => {
+      address = 0;
+      file = 1;
+      line = 1;
+    };
     while (r.pos < unitEnd) {
       const op = r.u8();
       if (op >= opcodeBase) {
@@ -97,8 +127,12 @@ function lineRows(data) {
         const len = r.uleb();
         const next = r.pos + len;
         const sub = r.u8();
-        if (sub === 1) { emit(true); reset(); }
-        else if (sub === 2) address = len - 1 === 4 ? r.u32() : Number(new DataView(data.buffer, data.byteOffset + r.pos).getBigUint64(0, true));
+        if (sub === 1) {
+          emit(true);
+          reset();
+        } else if (sub === 2)
+          address =
+            len - 1 === 4 ? r.u32() : Number(new DataView(data.buffer, data.byteOffset + r.pos).getBigUint64(0, true));
         r.pos = next;
       } else if (op === 1) emit();
       else if (op === 2) address += r.uleb() * minInst;

@@ -32,20 +32,26 @@ BOJ.problem = (() => {
         if (stored) return stored;
         throw e;
       }
-    })().then(({ ok = true, status = 200, html, at }) => ({
-      ok, status, at, doc: new DOMParser().parseFromString(html, 'text/html'),
-    })).catch((e) => {
-      page = null;
-      throw e;
-    });
+    })()
+      .then(({ ok = true, status = 200, html, at }) => ({
+        ok,
+        status,
+        at,
+        doc: new DOMParser().parseFromString(html, 'text/html'),
+      }))
+      .catch((e) => {
+        page = null;
+        throw e;
+      });
     return page;
   }
 
   // Forget the loaded page when the problem page is opened in another tab (and stored).
-  const onStored = (fn) => cache.onChange(id, () => {
-    page = null;
-    fn();
-  });
+  const onStored = (fn) =>
+    cache.onChange(id, () => {
+      page = null;
+      fn();
+    });
 
   // The problem's examples: [{ input, output }].
   async function samples() {

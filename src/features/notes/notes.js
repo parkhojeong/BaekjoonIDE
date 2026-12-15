@@ -12,7 +12,9 @@ BOJ.notes = (() => {
   // mount(container) -> { open }: the tab is built the first time it is opened.
   function mount(container) {
     let built = null;
-    const open = () => { built ??= build(container); };
+    const open = () => {
+      built ??= build(container);
+    };
     return { open };
   }
 
@@ -23,9 +25,15 @@ BOJ.notes = (() => {
     ]);
     let height = clampHeight(notesSketchHeight);
 
-    const status = el('div', { font: '11px sans-serif', color: '#999', textAlign: 'right', marginTop: '4px' }, { id: 'boj-notes-status' });
+    const status = el(
+      'div',
+      { font: '11px sans-serif', color: '#999', textAlign: 'right', marginTop: '4px' },
+      { id: 'boj-notes-status' },
+    );
     const showSaved = (at) => {
-      status.textContent = at ? `Saved ${new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : '';
+      status.textContent = at
+        ? `Saved ${new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+        : '';
     };
     showSaved(notes.at);
 
@@ -43,16 +51,28 @@ BOJ.notes = (() => {
       clearTimeout(timer);
       timer = setTimeout(save, 500);
     };
-    addEventListener('pagehide', () => { if (timer) save(); });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && timer) save(); });
-
-    const sketch = el('iframe', {
-      display: 'block', width: '100%', boxSizing: 'border-box', border: '1px solid #ddd', borderRadius: '6px',
-    }, {
-      id: 'boj-sketch',
-      title: 'Sketch',
-      src: chrome.runtime.getURL(`src/features/notes/sketch.html?id=${encodeURIComponent(BOJ.problem.id)}`),
+    addEventListener('pagehide', () => {
+      if (timer) save();
     });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && timer) save();
+    });
+
+    const sketch = el(
+      'iframe',
+      {
+        display: 'block',
+        width: '100%',
+        boxSizing: 'border-box',
+        border: '1px solid #ddd',
+        borderRadius: '6px',
+      },
+      {
+        id: 'boj-sketch',
+        title: 'Sketch',
+        src: chrome.runtime.getURL(`src/features/notes/sketch.html?id=${encodeURIComponent(BOJ.problem.id)}`),
+      },
+    );
     // The sketch saves itself and says when.
     addEventListener('message', (e) => {
       if (e.source !== sketch.contentWindow) return;
@@ -60,15 +80,32 @@ BOJ.notes = (() => {
       if (e.data?.type === 'boj-sketch-saved') showSaved(e.data.at);
     });
 
-    const text = el('textarea', {
-      display: 'block', width: '100%', boxSizing: 'border-box', resize: 'none', padding: '8px 10px',
-      border: '1px solid #ddd', borderRadius: '6px', outline: 'none',
-      font: '13px/1.5 Menlo, Consolas, monospace', color: '#222', background: '#fff',
-    }, {
-      id: 'boj-notes-text', value: notes.text, spellcheck: false,
-      placeholder: 'Ideas, complexity, edge cases…',
+    const text = el(
+      'textarea',
+      {
+        display: 'block',
+        width: '100%',
+        boxSizing: 'border-box',
+        resize: 'none',
+        padding: '8px 10px',
+        border: '1px solid #ddd',
+        borderRadius: '6px',
+        outline: 'none',
+        font: '13px/1.5 Menlo, Consolas, monospace',
+        color: '#222',
+        background: '#fff',
+      },
+      {
+        id: 'boj-notes-text',
+        value: notes.text,
+        spellcheck: false,
+        placeholder: 'Ideas, complexity, edge cases…',
+      },
+    );
+    text.addEventListener('input', () => {
+      notes.text = text.value;
+      changed();
     });
-    text.addEventListener('input', () => { notes.text = text.value; changed(); });
     text.addEventListener('keydown', (e) => {
       // Tab indents instead of leaving the box.
       if (e.key === 'Tab' && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -87,9 +124,17 @@ BOJ.notes = (() => {
 
     // The line between the sketch and the text. While dragging, the iframe would take the
     // pointer events, so it ignores them.
-    const handle = el('div', {
-      height: '12px', cursor: 'row-resize', display: 'flex', alignItems: 'center', justifyContent: 'center',
-    }, { id: 'boj-notes-divider', title: 'Drag to resize · double-click to reset' });
+    const handle = el(
+      'div',
+      {
+        height: '12px',
+        cursor: 'row-resize',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      },
+      { id: 'boj-notes-divider', title: 'Drag to resize · double-click to reset' },
+    );
     handle.append(el('span', { width: '36px', height: '3px', borderRadius: '2px', background: '#ccc' }));
     handle.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -106,11 +151,15 @@ BOJ.notes = (() => {
         });
       };
       handle.addEventListener('pointermove', move);
-      handle.addEventListener('pointerup', () => {
-        handle.removeEventListener('pointermove', move);
-        sketch.style.pointerEvents = '';
-        chrome.storage.local.set({ notesSketchHeight: height });
-      }, { once: true });
+      handle.addEventListener(
+        'pointerup',
+        () => {
+          handle.removeEventListener('pointermove', move);
+          sketch.style.pointerEvents = '';
+          chrome.storage.local.set({ notesSketchHeight: height });
+        },
+        { once: true },
+      );
     });
     handle.ondblclick = () => {
       height = DEFAULT_HEIGHT;

@@ -5,8 +5,13 @@ BOJ.runReport = (() => {
   const { text } = BOJ.resultBox;
   const RED = '#c62828';
   const PRE_STYLE = {
-    margin: '4px 0 0', padding: '9px 12px', background: 'rgba(127,127,127,.12)',
-    border: 'none', borderRadius: '8px', overflow: 'auto', font: '13px/1.5 Menlo, Consolas, monospace',
+    margin: '4px 0 0',
+    padding: '9px 12px',
+    background: 'rgba(127,127,127,.12)',
+    border: 'none',
+    borderRadius: '8px',
+    overflow: 'auto',
+    font: '13px/1.5 Menlo, Consolas, monospace',
   };
   // A block's title: small, grey, not monospace.
   const label = (s) => el('div', { font: '12px sans-serif', color: '#777' }, { textContent: s });
@@ -50,8 +55,12 @@ BOJ.runReport = (() => {
       }
       pre.append(span);
     };
-    const parts = r.console?.length ? r.console
-      : [{ stream: 'stdout', text: r.stdout ?? '' }, { stream: 'stderr', text: r.stderr ?? '' }].filter((c) => c.text);
+    const parts = r.console?.length
+      ? r.console
+      : [
+          { stream: 'stdout', text: r.stdout ?? '' },
+          { stream: 'stderr', text: r.stderr ?? '' },
+        ].filter((c) => c.text);
     for (const c of parts) add(c.text, c.stream === 'stderr' ? RED : null);
     const printed = parts.map((c) => c.text).join('');
     if (printed && !printed.endsWith('\n')) add('\n');
@@ -67,7 +76,9 @@ BOJ.runReport = (() => {
     }
     add(`\n${exitLine(r)}`, null);
     wrap.append(pre);
-    requestAnimationFrame(() => { pre.scrollTop = pre.scrollHeight; });
+    requestAnimationFrame(() => {
+      pre.scrollTop = pre.scrollHeight;
+    });
     return wrap;
   }
 

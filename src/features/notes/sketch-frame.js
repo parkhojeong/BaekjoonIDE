@@ -39,32 +39,48 @@ function onChange(elements, appState, files) {
   timer = setTimeout(save, 500);
 }
 addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') save();
+});
 
 // Excalidraw cancels the pointer's default action, so a click in the frame would leave the
 // keyboard with the BOJ page (⌘Z going to the text box there): take it first.
-addEventListener('pointerdown', () => {
-  if (!document.hasFocus()) window.focus();
-}, true);
+addEventListener(
+  'pointerdown',
+  () => {
+    if (!document.hasFocus()) window.focus();
+  },
+  true,
+);
 
 // The test (test/suites/notes.mjs) reads the drawing from here.
 window.sketchElements = () => window.sketchAPI?.getSceneElements() ?? [];
 
-createRoot(document.getElementById('root')).render(h(Excalidraw, {
-  initialData: { elements: stored?.elements ?? [], files: stored?.files ?? {}, scrollToContent: true },
-  onChange,
-  excalidrawAPI: (api) => { window.sketchAPI = api; },
-  // The frame holds nothing else: its keys are Excalidraw's.
-  handleKeyboardGlobally: true,
-  // Dark mode (dark-mode.js) inverts the whole BOJ page, this frame included, so it stays light.
-  theme: 'light',
-  UIOptions: {
-    canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false },
-    tools: { image: false },
-  },
-}, h(MainMenu, null,
-  h(MainMenu.DefaultItems.SaveAsImage),
-  h(MainMenu.DefaultItems.ClearCanvas),
-  h(MainMenu.DefaultItems.ChangeCanvasBackground),
-  h(MainMenu.DefaultItems.Help),
-)));
+createRoot(document.getElementById('root')).render(
+  h(
+    Excalidraw,
+    {
+      initialData: { elements: stored?.elements ?? [], files: stored?.files ?? {}, scrollToContent: true },
+      onChange,
+      excalidrawAPI: (api) => {
+        window.sketchAPI = api;
+      },
+      // The frame holds nothing else: its keys are Excalidraw's.
+      handleKeyboardGlobally: true,
+      // Dark mode (dark-mode.js) inverts the whole BOJ page, this frame included, so it stays light.
+      theme: 'light',
+      UIOptions: {
+        canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false },
+        tools: { image: false },
+      },
+    },
+    h(
+      MainMenu,
+      null,
+      h(MainMenu.DefaultItems.SaveAsImage),
+      h(MainMenu.DefaultItems.ClearCanvas),
+      h(MainMenu.DefaultItems.ChangeCanvasBackground),
+      h(MainMenu.DefaultItems.Help),
+    ),
+  ),
+);

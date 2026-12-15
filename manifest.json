@@ -11,10 +11,7 @@
   },
   "homepage_url": "https://github.com/parkhojeong/boj-extension",
   "minimum_chrome_version": "116",
-  "permissions": [
-    "storage",
-    "offscreen"
-  ],
+  "permissions": ["storage", "offscreen"],
   "action": {
     "default_title": "BaekjoonIDE settings",
     "default_popup": "src/options/options.html",
@@ -29,40 +26,21 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://www.acmicpc.net/*",
-        "https://acmicpc.net/*"
-      ],
-      "js": [
-        "src/features/dark-mode/dark-mode.js"
-      ],
+      "matches": ["https://www.acmicpc.net/*", "https://acmicpc.net/*"],
+      "js": ["src/features/dark-mode/dark-mode.js"],
       "run_at": "document_start"
     },
     {
-      "matches": [
-        "https://www.acmicpc.net/problem/*",
-        "https://acmicpc.net/problem/*"
-      ],
-      "js": [
-        "src/features/problem/problem-cache.js",
-        "src/features/problem/save-on-visit.js"
-      ],
+      "matches": ["https://www.acmicpc.net/problem/*", "https://acmicpc.net/problem/*"],
+      "js": ["src/features/problem/problem-cache.js", "src/features/problem/save-on-visit.js"],
       "run_at": "document_start"
     },
     {
-      "matches": [
-        "https://www.acmicpc.net/*",
-        "https://acmicpc.net/*"
-      ],
-      "js": [
-        "src/core/dom.js"
-      ]
+      "matches": ["https://www.acmicpc.net/*", "https://acmicpc.net/*"],
+      "js": ["src/core/dom.js"]
     },
     {
-      "matches": [
-        "https://www.acmicpc.net/submit/*",
-        "https://acmicpc.net/submit/*"
-      ],
+      "matches": ["https://www.acmicpc.net/submit/*", "https://acmicpc.net/submit/*"],
       "js": [
         "src/core/page-bridge.js",
         "src/core/language.js",
@@ -95,10 +73,7 @@
       ]
     },
     {
-      "matches": [
-        "https://www.acmicpc.net/submit/*",
-        "https://acmicpc.net/submit/*"
-      ],
+      "matches": ["https://www.acmicpc.net/submit/*", "https://acmicpc.net/submit/*"],
       "js": [
         "src/features/problem/mathjax.page.js",
         "src/core/editor.page.js",
@@ -108,10 +83,7 @@
       "world": "MAIN"
     },
     {
-      "matches": [
-        "https://www.acmicpc.net/*",
-        "https://acmicpc.net/*"
-      ],
+      "matches": ["https://www.acmicpc.net/*", "https://acmicpc.net/*"],
       "js": [
         "src/features/workbook/store.js",
         "src/features/workbook/groups.js",

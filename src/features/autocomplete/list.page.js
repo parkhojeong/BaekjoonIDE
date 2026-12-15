@@ -5,7 +5,7 @@
 // answers in a list under the cursor. ↑/↓ choose, Enter/Tab insert, Esc closes;
 // Ctrl+Space asks explicitly.
 (() => {
-  const MIN_PREFIX = 2;     // letters typed before the list opens by itself
+  const MIN_PREFIX = 2; // letters typed before the list opens by itself
   const TYPING_DELAY = 120; // ms to wait for the next keystroke before asking
   const VISIBLE_ROWS = 8;
   const ROW_HEIGHT = 22;
@@ -63,9 +63,18 @@
 
   function ask(ctx, explicit) {
     pending = { ...ctx, explicit, id: ++nextId };
-    document.dispatchEvent(new CustomEvent('boj-panel-complete-request', {
-      detail: { id: pending.id, code: cm.getValue(), line: ctx.line + 1, col: ctx.start + 1, prefix: ctx.prefix, member: ctx.member },
-    }));
+    document.dispatchEvent(
+      new CustomEvent('boj-panel-complete-request', {
+        detail: {
+          id: pending.id,
+          code: cm.getValue(),
+          line: ctx.line + 1,
+          col: ctx.start + 1,
+          prefix: ctx.prefix,
+          member: ctx.member,
+        },
+      }),
+    );
   }
 
   // Called after every edit: keep, narrow, re-ask or close the list.
@@ -75,8 +84,12 @@
     const ctx = enabled ? context(explicit) : null;
     if (!ctx) return close();
     // Does an answer for `asked` also cover the word as it is now (same word, more letters)?
-    const covers = (asked) => asked && asked.line === ctx.line && asked.start === ctx.start && asked.member === ctx.member
-      && ctx.prefix.toLowerCase().startsWith(asked.prefix.toLowerCase());
+    const covers = (asked) =>
+      asked &&
+      asked.line === ctx.line &&
+      asked.start === ctx.start &&
+      asked.member === ctx.member &&
+      ctx.prefix.toLowerCase().startsWith(asked.prefix.toLowerCase());
     if (covers(session)) {
       render(ctx.prefix);
       if (!session.more) return; // the whole answer is here: narrowing it is enough
@@ -102,24 +115,26 @@
     }
     session.shown = shown;
     session.selected = 0;
-    box.replaceChildren(...shown.map((item, i) => {
-      const row = document.createElement('div');
-      row.dataset.index = i;
-      row.style.cssText = `display:flex; gap:12px; padding:0 8px; height:${ROW_HEIGHT}px; white-space:nowrap; cursor:pointer;`;
-      const name = document.createElement('span');
-      const typed = document.createElement('b');
-      typed.textContent = item.name.slice(0, prefix.length);
-      const signature = document.createElement('span');
-      signature.style.color = '#888';
-      signature.textContent = item.signature + (item.overloads > 1 ? ` +${item.overloads - 1}` : '');
-      name.append(typed, item.name.slice(prefix.length), signature);
-      name.style.cssText = 'flex:1; overflow:hidden; text-overflow:ellipsis;';
-      const type = document.createElement('span');
-      type.style.cssText = 'color:#888; max-width:200px; overflow:hidden; text-overflow:ellipsis;';
-      type.textContent = item.type;
-      row.append(name, type);
-      return row;
-    }));
+    box.replaceChildren(
+      ...shown.map((item, i) => {
+        const row = document.createElement('div');
+        row.dataset.index = i;
+        row.style.cssText = `display:flex; gap:12px; padding:0 8px; height:${ROW_HEIGHT}px; white-space:nowrap; cursor:pointer;`;
+        const name = document.createElement('span');
+        const typed = document.createElement('b');
+        typed.textContent = item.name.slice(0, prefix.length);
+        const signature = document.createElement('span');
+        signature.style.color = '#888';
+        signature.textContent = item.signature + (item.overloads > 1 ? ` +${item.overloads - 1}` : '');
+        name.append(typed, item.name.slice(prefix.length), signature);
+        name.style.cssText = 'flex:1; overflow:hidden; text-overflow:ellipsis;';
+        const type = document.createElement('span');
+        type.style.cssText = 'color:#888; max-width:200px; overflow:hidden; text-overflow:ellipsis;';
+        type.textContent = item.type;
+        row.append(name, type);
+        return row;
+      }),
+    );
     const at = cm.cursorCoords({ line: session.line, ch: session.start }, 'page');
     box.style.left = `${Math.max(0, at.left - 9)}px`;
     box.style.top = `${at.bottom + 2}px`;
@@ -148,7 +163,8 @@
     const row = rows[session.selected];
     row.style.background = '#d7e8ff';
     if (row.offsetTop < box.scrollTop) box.scrollTop = row.offsetTop;
-    else if (row.offsetTop + ROW_HEIGHT > box.scrollTop + box.clientHeight) box.scrollTop = row.offsetTop + ROW_HEIGHT - box.clientHeight;
+    else if (row.offsetTop + ROW_HEIGHT > box.scrollTop + box.clientHeight)
+      box.scrollTop = row.offsetTop + ROW_HEIGHT - box.clientHeight;
   }
 
   function accept(index) {
@@ -202,9 +218,11 @@
     const warmUp = () => {
       cm.off('focus', warmUp);
       if (!enabled) return;
-      document.dispatchEvent(new CustomEvent('boj-panel-complete-request', {
-        detail: { id: 0, code: cm.getValue(), line: 1, col: 1, prefix: '\u0000', member: false },
-      }));
+      document.dispatchEvent(
+        new CustomEvent('boj-panel-complete-request', {
+          detail: { id: 0, code: cm.getValue(), line: 1, col: 1, prefix: '\u0000', member: false },
+        }),
+      );
     };
     cm.on('focus', warmUp);
     cm.on('blur', close);

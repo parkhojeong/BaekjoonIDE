@@ -20,7 +20,9 @@
   // The button only makes sense for a language that has completion. BOJ's language picker
   // does not reliably fire a change event on the <select>, so also look now and then.
   const supported = () => ['clang', 'java', 'python'].includes(BOJ.language.runtime()?.runtime);
-  const showForLanguage = () => { button.style.display = supported() ? '' : 'none'; };
+  const showForLanguage = () => {
+    button.style.display = supported() ? '' : 'none';
+  };
   showForLanguage();
   document.addEventListener('change', showForLanguage, true);
   setInterval(showForLanguage, 500);
@@ -53,7 +55,13 @@
     let result = null;
     if (enabled && supported()) {
       try {
-        result = await chrome.runtime.sendMessage({ type: 'complete', runtime: lang.runtime, cxx: lang.cxx, std: lang.std, ...detail });
+        result = await chrome.runtime.sendMessage({
+          type: 'complete',
+          runtime: lang.runtime,
+          cxx: lang.cxx,
+          std: lang.std,
+          ...detail,
+        });
       } catch {
         // The extension was reloaded or the compiler could not start: no completions.
       }

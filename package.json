@@ -1,0 +1,13 @@
+{
+  "name": "baekjoonide",
+  "private": true,
+  "description": "Development tools only: the extension itself has no build step and no dependencies.",
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

@@ -5,7 +5,7 @@
 import { join } from 'node:path';
 import { LANGUAGES, ROOT, WARM_DIR, read } from './common.mjs';
 
-const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 // The submit page gets a real CodeMirror 5 editor (test/third_party/codemirror), as on BOJ.
 const vendored = (file) => read(ROOT, 'test', 'third_party', 'codemirror', file).replaceAll('</script', '<\\/script');
 
@@ -23,7 +23,11 @@ ${['1000번', '제출', '맞힌 사람', '채점 현황', '내 제출', '질문 
 <div class="form-group" style="display: flow-root"><label class="col-md-2 control-label" style="float: left; width: 16.6%">문제</label>
 <div class="col-md-10" style="float: left; width: 83.3%">1000</div></div>
 <div class="form-group" style="display: flow-root"><label class="col-md-2 control-label" style="float: left; width: 16.6%" for="language">언어</label>
-<div class="col-md-10" style="float: left; width: 83.3%"><select id="language" name="language">${Object.values(LANGUAGES).map((l) => `<option>${l}</option>`).join('')}</select></div></div>
+<div class="col-md-10" style="float: left; width: 83.3%"><select id="language" name="language">${Object.values(
+  LANGUAGES,
+)
+  .map((l) => `<option>${l}</option>`)
+  .join('')}</select></div></div>
 <div class="form-group" id="code-open-row" style="display: flow-root"><label class="col-md-2 control-label" style="float: left; width: 16.6%">소스 코드 공개</label>
 <div class="col-md-10" style="float: left; width: 83.3%">
 <div class="radio"><label><input type="radio" name="code_open" value="open" checked> 공개</label></div>
@@ -65,7 +69,14 @@ const WORKBOOK_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>W
 <table><tr><td>13460</td><td><a href="/problem/13460">Marble Escape 2</a></td></tr></table></div></body></html>`;
 
 // BOJ's status page (채점 현황) with my submissions, as BOJ writes it.
-const statusRow = (id, cls, color, verdict, memory, time) => `<tr id="solution-${id}"><td>${id}</td><td><a href="/user/me">me</a></td><td><a href="/problem/998">998</a></td>
+const statusRow = (
+  id,
+  cls,
+  color,
+  verdict,
+  memory,
+  time,
+) => `<tr id="solution-${id}"><td>${id}</td><td><a href="/user/me">me</a></td><td><a href="/problem/998">998</a></td>
 <td class="result"><span class="result-text ${cls}"><span style="color:${color}">${verdict}</span></span></td>
 <td class="memory">${memory}</td><td class="time">${time}</td><td>C++17</td><td>120 B</td><td><a class="real-time-update" title="2026-12-15 10:00:00">1분 전</a></td></tr>`;
 
@@ -76,13 +87,17 @@ export function createFakeBoj(cases) {
   const requested = [];
   const statusQueue = [];
   function statusPage() {
-    const newest = statusQueue.length > 1 ? statusQueue.shift() : statusQueue[0] ?? 'ac';
+    const newest = statusQueue.length > 1 ? statusQueue.shift() : (statusQueue[0] ?? 'ac');
     // 'judging' (50%), 'judging:<percent>', 'wa', 'rte:<kind>' or 'ac'
     const [kind, arg] = newest.split(':');
-    const row = kind === 'judging' ? statusRow(778, 'result-judging', '#e67e22', `채점 중 (${arg ?? 50}%)`, '', '')
-      : kind === 'wa' ? statusRow(778, 'result-wa', '#dd4124', '틀렸습니다', '', '')
-      : kind === 'rte' ? statusRow(778, 'result-rte', '#5f4b8b', `<a href="/help/rte/${arg}">런타임 에러 (${arg})</a>`, '', '')
-      : statusRow(778, 'result-ac', '#009874', '맞았습니다!!', '2020', '4');
+    const row =
+      kind === 'judging'
+        ? statusRow(778, 'result-judging', '#e67e22', `채점 중 (${arg ?? 50}%)`, '', '')
+        : kind === 'wa'
+          ? statusRow(778, 'result-wa', '#dd4124', '틀렸습니다', '', '')
+          : kind === 'rte'
+            ? statusRow(778, 'result-rte', '#5f4b8b', `<a href="/help/rte/${arg}">런타임 에러 (${arg})</a>`, '', '')
+            : statusRow(778, 'result-ac', '#009874', '맞았습니다!!', '2020', '4');
     return `<!doctype html><html><head><meta charset="utf-8"></head><body><table id="status-table"><thead><tr><th>제출 번호</th></tr></thead><tbody>
 ${row}${statusRow(777, 'result-wa', '#dd4124', '틀렸습니다', '', '')}</tbody></table></body></html>`;
   }
@@ -94,7 +109,10 @@ ${row}${statusRow(777, 'result-wa', '#dd4124', '틀렸습니다', '', '')}</tbod
     if (path === '/status') return statusPage();
     if (path === '/workbook/top') return '<!doctype html><html><body><h1>Workbooks</h1></body></html>';
     const m = /^\/(submit|problem)\/(\d+)$/.exec(path);
-    const c = m && (cases[m[2] - 1000] ?? (m[2] === '999' ? { name: 'completion', examples: [] } : m[2] === '998' ? WARM_CASE : null));
+    const c =
+      m &&
+      (cases[m[2] - 1000] ??
+        (m[2] === '999' ? { name: 'completion', examples: [] } : m[2] === '998' ? WARM_CASE : null));
     return c ? (m[1] === 'submit' ? SUBMIT : problemPage(c)) : null;
   }
   return { respond, requested, statusQueue };

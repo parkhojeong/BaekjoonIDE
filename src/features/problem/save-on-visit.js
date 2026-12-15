@@ -6,9 +6,12 @@
 (() => {
   const id = location.pathname.match(/^\/problem\/(\d+)$/)?.[1];
   if (!id) return;
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!document.getElementById('problem-body')) return; // e.g. a problem that can't be viewed
-    BOJ.problemCache.put(id, document)
-      .catch((e) => console.warn('[boj] could not store the problem', e));
-  }, { once: true });
+  document.addEventListener(
+    'DOMContentLoaded',
+    () => {
+      if (!document.getElementById('problem-body')) return; // e.g. a problem that can't be viewed
+      BOJ.problemCache.put(id, document).catch((e) => console.warn('[boj] could not store the problem', e));
+    },
+    { once: true },
+  );
 })();

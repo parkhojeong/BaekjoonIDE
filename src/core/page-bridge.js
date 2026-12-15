@@ -5,15 +5,16 @@ BOJ.page = (() => {
   const send = (name, detail) => document.dispatchEvent(new CustomEvent(`boj-panel-${name}`, { detail }));
 
   // The editor's current code, or null when there is no editor (answer within 1s).
-  const getSource = () => new Promise((resolve) => {
-    const onSource = (e) => resolve(e.detail);
-    document.addEventListener('boj-panel-source', onSource, { once: true });
-    send('get-source');
-    setTimeout(() => {
-      document.removeEventListener('boj-panel-source', onSource);
-      resolve(null);
-    }, 1000);
-  });
+  const getSource = () =>
+    new Promise((resolve) => {
+      const onSource = (e) => resolve(e.detail);
+      document.addEventListener('boj-panel-source', onSource, { once: true });
+      send('get-source');
+      setTimeout(() => {
+        document.removeEventListener('boj-panel-source', onSource);
+        resolve(null);
+      }, 1000);
+    });
 
   return {
     getSource,

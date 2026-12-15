@@ -25,11 +25,15 @@ self.onmessage = async ({ data: { module, input } }) => {
     self.postMessage({ chunk: true, stream: name, text: piece, truncated: s.truncated });
   };
 
-  const wasi = new WASI([], [], [
-    new OpenFile(new File(new TextEncoder().encode(input))),
-    new ConsoleStdout(writer('stdout')),
-    new ConsoleStdout(writer('stderr')),
-  ]);
+  const wasi = new WASI(
+    [],
+    [],
+    [
+      new OpenFile(new File(new TextEncoder().encode(input))),
+      new ConsoleStdout(writer('stdout')),
+      new ConsoleStdout(writer('stderr')),
+    ],
+  );
   const started = performance.now();
   let exitCode = 0;
   let error = null;
@@ -43,7 +47,11 @@ self.onmessage = async ({ data: { module, input } }) => {
   } catch (e) {
     // A trap leaves the program's memory intact: flush stdio buffers so output printed
     // before the error still shows up.
-    try { instance?.exports.fflush?.(0); } catch { /* buffers in a broken state */ }
+    try {
+      instance?.exports.fflush?.(0);
+    } catch {
+      /* buffers in a broken state */
+    }
     stack = typeof e?.stack === 'string' ? e.stack : null;
     trap = `${e?.name ?? 'Error'}: ${e?.message ?? e}`; // raw, e.g. "RuntimeError: remainder by zero"
     error = /call stack/i.test(e?.message)
@@ -51,9 +59,15 @@ self.onmessage = async ({ data: { module, input } }) => {
       : `Runtime error: ${explain(e?.message ?? String(e))}`;
   }
   self.postMessage({
-    stdout: streams.stdout.text, stderr: streams.stderr.text,
-    stdoutTruncated: streams.stdout.truncated, stderrTruncated: streams.stderr.truncated,
-    exitCode, error, trap, stack, ms: Math.round(performance.now() - started),
+    stdout: streams.stdout.text,
+    stderr: streams.stderr.text,
+    stdoutTruncated: streams.stdout.truncated,
+    stderrTruncated: streams.stderr.truncated,
+    exitCode,
+    error,
+    trap,
+    stack,
+    ms: Math.round(performance.now() - started),
   });
 };
 

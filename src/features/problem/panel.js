@@ -14,18 +14,41 @@
   let width = DEFAULT_WIDTH;
   const W = () => `${width}vw`;
 
-  const panel = el('div', {
-    position: 'fixed', top: 0, left: 0, width: W(), height: '100vh',
-    overflowY: 'auto', boxSizing: 'border-box', padding: '16px 20px',
-    borderRight: '1px solid #ccc', background: '#fff', zIndex: 99999,
-  }, { id: 'boj-problem-panel' });
+  const panel = el(
+    'div',
+    {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      width: W(),
+      height: '100vh',
+      overflowY: 'auto',
+      boxSizing: 'border-box',
+      padding: '16px 20px',
+      borderRight: '1px solid #ccc',
+      background: '#fff',
+      zIndex: 99999,
+    },
+    { id: 'boj-problem-panel' },
+  );
 
   // Tabs: the problem, my submissions to it, my notes. The row stays at the top while scrolling,
   // clear of the toggle button.
-  const tabRow = el('div', {
-    position: 'sticky', top: '-16px', zIndex: 1, display: 'flex', gap: '2px',
-    margin: '-16px -20px 10px', padding: '10px 130px 6px 16px', background: '#fff', borderBottom: '1px solid #eee',
-  }, { id: 'boj-problem-tabs' });
+  const tabRow = el(
+    'div',
+    {
+      position: 'sticky',
+      top: '-16px',
+      zIndex: 1,
+      display: 'flex',
+      gap: '2px',
+      margin: '-16px -20px 10px',
+      padding: '10px 130px 6px 16px',
+      background: '#fff',
+      borderBottom: '1px solid #eee',
+    },
+    { id: 'boj-problem-tabs' },
+  );
   const problemView = el('div', null, { textContent: 'Loading the problem…' });
   const submissionsView = el('div', { display: 'none' }, { id: 'boj-submissions' });
   const notesView = el('div', { display: 'none' }, { id: 'boj-notes' });
@@ -38,30 +61,60 @@
     notesView.style.display = name === 'notes' ? '' : 'none';
     for (const [key, b] of Object.entries(tabButtons)) {
       const on = key === name;
-      Object.assign(b.style, { background: on ? 'rgba(0,118,192,.12)' : 'none', color: on ? '#0076c0' : '#555', fontWeight: on ? 'bold' : '' });
+      Object.assign(b.style, {
+        background: on ? 'rgba(0,118,192,.12)' : 'none',
+        color: on ? '#0076c0' : '#555',
+        fontWeight: on ? 'bold' : '',
+      });
     }
     if (name === 'submissions') submissions?.refresh();
     if (name === 'notes') notes.open();
   }
-  for (const [name, label] of [['problem', 'Problem'], ['submissions', 'Submissions'], ['notes', 'Notes']]) {
-    tabButtons[name] = el('button', {
-      padding: '4px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer', font: '13px sans-serif',
-    }, { textContent: label, onclick: () => showTab(name) });
+  for (const [name, label] of [
+    ['problem', 'Problem'],
+    ['submissions', 'Submissions'],
+    ['notes', 'Notes'],
+  ]) {
+    tabButtons[name] = el(
+      'button',
+      {
+        padding: '4px 10px',
+        border: 'none',
+        borderRadius: '4px',
+        cursor: 'pointer',
+        font: '13px sans-serif',
+      },
+      { textContent: label, onclick: () => showTab(name) },
+    );
     tabRow.append(tabButtons[name]);
   }
   panel.append(tabRow, problemView, submissionsView, notesView);
   showTab('problem');
 
   const toggle = el('button', {
-    position: 'fixed', top: '16px', zIndex: 100000,
-    padding: '6px 12px', border: '1px solid #999', borderRadius: '4px',
-    background: '#fff', cursor: 'pointer',
+    position: 'fixed',
+    top: '16px',
+    zIndex: 100000,
+    padding: '6px 12px',
+    border: '1px solid #999',
+    borderRadius: '4px',
+    background: '#fff',
+    cursor: 'pointer',
   });
 
   // The line between the panel and the page, a little wider than it looks so it is easy to grab.
-  const divider = el('div', {
-    position: 'fixed', top: 0, width: '9px', height: '100vh', zIndex: 100000, cursor: 'col-resize',
-  }, { title: 'Drag to resize · double-click to reset', id: 'boj-problem-divider' });
+  const divider = el(
+    'div',
+    {
+      position: 'fixed',
+      top: 0,
+      width: '9px',
+      height: '100vh',
+      zIndex: 100000,
+      cursor: 'col-resize',
+    },
+    { title: 'Drag to resize · double-click to reset', id: 'boj-problem-divider' },
+  );
 
   const isOpen = () => panel.style.display !== 'none';
   const setOpen = (open) => {
@@ -98,11 +151,15 @@
       });
     };
     divider.addEventListener('pointermove', move);
-    divider.addEventListener('pointerup', () => {
-      divider.removeEventListener('pointermove', move);
-      document.body.style.userSelect = '';
-      chrome.storage.local.set({ problemPanelWidth: width });
-    }, { once: true });
+    divider.addEventListener(
+      'pointerup',
+      () => {
+        divider.removeEventListener('pointermove', move);
+        document.body.style.userSelect = '';
+        chrome.storage.local.set({ problemPanelWidth: width });
+      },
+      { once: true },
+    );
   });
   divider.ondblclick = () => {
     width = DEFAULT_WIDTH;
@@ -112,11 +169,13 @@
 
   // BOJ's MathJax config adds each formula's TeX as hidden text (.mjx-copytext) so copying
   // keeps the source; the problem page's stylesheet hides it, the submit page's doesn't.
-  document.head.append(el('style', null, {
-    textContent: `#boj-problem-panel .mjx-copytext {
+  document.head.append(
+    el('style', null, {
+      textContent: `#boj-problem-panel .mjx-copytext {
     display: inline-block; position: absolute; top: 0; left: 0; width: 0; height: 0;
     opacity: 0; overflow: hidden; }`,
-  }));
+    }),
+  );
   // Beside the panel the submit form has little room: drop BOJ's fixed page width and its
   // column of labels (문제, 언어, 소스 코드 ...) on the left, so the form starts at the panel's edge.
   // The problem's menu above the form (제출, 맞힌 사람, 채점 현황 ...) and the space around it
@@ -125,8 +184,9 @@
   const container = form?.closest('.container');
   container?.classList.add('boj-submit-container');
   container?.querySelector('ul.nav')?.classList.add('boj-problem-menu');
-  document.head.append(el('style', null, {
-    textContent: `
+  document.head.append(
+    el('style', null, {
+      textContent: `
     .boj-submit-container { padding-top: 8px !important; margin-top: 0 !important; }
     .boj-submit-container .boj-problem-menu { margin: 0 0 8px !important; }
     .boj-submit-container .boj-problem-menu > li > a { padding-top: 4px !important; padding-bottom: 4px !important; }
@@ -137,7 +197,8 @@
     html.boj-problem-open #submit_form [class*="col-md-"] { width: 100% !important; float: none !important;
       margin-left: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
     html.boj-problem-open #submit_form .form-group { margin-left: 0 !important; margin-right: 0 !important; }`,
-  }));
+    }),
+  );
   document.body.append(panel, divider, toggle);
   setOpen(true);
   chrome.storage.local.get({ problemPanelWidth: DEFAULT_WIDTH }, ({ problemPanelWidth }) => {
@@ -184,14 +245,23 @@
 
   // ↻ next to the title; its tooltip says when the shown copy was fetched.
   function reloadButton(at) {
-    const button = el('button', {
-      border: 'none', background: 'none', color: '#999', cursor: 'pointer', fontSize: '14px', marginLeft: '8px',
-      verticalAlign: 'middle',
-    }, {
-      type: 'button',
-      textContent: '↻',
-      title: `${at ? `Loaded ${BOJ.dom.ago(at)} · ` : ''}click to reload`,
-    });
+    const button = el(
+      'button',
+      {
+        border: 'none',
+        background: 'none',
+        color: '#999',
+        cursor: 'pointer',
+        fontSize: '14px',
+        marginLeft: '8px',
+        verticalAlign: 'middle',
+      },
+      {
+        type: 'button',
+        textContent: '↻',
+        title: `${at ? `Loaded ${BOJ.dom.ago(at)} · ` : ''}click to reload`,
+      },
+    );
     button.onclick = () => {
       button.disabled = true;
       button.textContent = '…';
@@ -209,7 +279,12 @@
     if (first && rows[0]?.pending) showTab('submissions');
     first = false;
   });
-  addEventListener('pageshow', (e) => { if (e.persisted) { first = true; submissions.refresh(); } });
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      first = true;
+      submissions.refresh();
+    }
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && submissionsView.style.display !== 'none') submissions.refresh();
   });

@@ -114,3 +114,13 @@ clang/, third_party/              third-party software
 - **A language**: a new folder in `src/runtimes/` whose `index.js` exports `{ check, run, complete, isWarm }`, one line in `runtimes/offscreen.js`, and its submit-form names in `core/language.js`.
 
 Where the software in `third_party/` comes from, and their licenses, is in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+## Formatting
+
+The code is formatted with [Prettier](https://prettier.io) (`.prettierrc.json`; vendored code, test inputs and Markdown are left out in `.prettierignore`). It is the only development dependency, and nothing of it goes into the extension.
+
+```
+npm install
+npm run format         # format everything
+npm run format:check   # check without changing
+```

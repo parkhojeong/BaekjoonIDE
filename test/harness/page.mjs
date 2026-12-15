@@ -24,7 +24,7 @@ export function pageTools({ send, evaluate, until }) {
     const url = `https://www.acmicpc.net/submit/${n}`;
     if (reuse && current === url) return;
     await navigate(url);
-    if (!await until(READY, 30000)) throw new Error('the extension did not appear on the submit page');
+    if (!(await until(READY, 30000))) throw new Error('the extension did not appear on the submit page');
     await sleep(settle);
     if (reuse) current = url;
   }
@@ -37,7 +37,7 @@ export function pageTools({ send, evaluate, until }) {
     await evaluate(`${CM}.setValue(${JSON.stringify(solution.code)})`);
     await evaluate(`${RESULT}.replaceChildren()`);
     await evaluate(`document.querySelector('#boj-run').click()`);
-    if (!await until(FINISHED, 120000)) return '(did not finish within 2 minutes)';
+    if (!(await until(FINISHED, 120000))) return '(did not finish within 2 minutes)';
     return evaluate(`${RESULT}.innerText`);
   }
 

@@ -32,9 +32,11 @@ BOJ.draftStore = (() => {
     // Serialize read-modify-write so an autosave and a snapshot can't clobber each other.
     saving = saving.then(async () => {
       const isRun = entry.kind === 'run';
-      let list = (await load()).filter((d) => (isRun
-        ? !(d.kind === 'run' && d.code === entry.code)
-        : d.kind === 'run' || (d.session !== session && d.code !== entry.code)));
+      let list = (await load()).filter((d) =>
+        isRun
+          ? !(d.kind === 'run' && d.code === entry.code)
+          : d.kind === 'run' || (d.session !== session && d.code !== entry.code),
+      );
       list.unshift(entry);
       const runs = list.filter((d) => d.kind === 'run').slice(0, MAX_RUNS);
       const autos = list.filter((d) => d.kind !== 'run').slice(0, MAX_DRAFTS);

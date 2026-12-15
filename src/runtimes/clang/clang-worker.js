@@ -26,8 +26,12 @@ async function run(argv, inputs) {
   const files = { ...inputs, inc: { bits: { 'stdc++.h': await shim } } };
   try {
     const out = await runClang(argv, files, {
-      stdout: (b) => { stdout += b ? decoder.decode(b, { stream: true }) : ''; },
-      stderr: (b) => { stderr += b ? decoder.decode(b, { stream: true }) : ''; },
+      stdout: (b) => {
+        stdout += b ? decoder.decode(b, { stream: true }) : '';
+      },
+      stderr: (b) => {
+        stderr += b ? decoder.decode(b, { stream: true }) : '';
+      },
     });
     return { ok: true, stdout, stderr, files: out };
   } catch (e) {
@@ -58,7 +62,18 @@ const handlers = {
 
   async compile({ code, cxx, std }) {
     // -g: DWARF line table, used to point runtime errors at a source line (dwarf-lines.js).
-    const args = [`-std=${std}`, '-O2', '-g', '-gdwarf-4', '-fno-color-diagnostics', '-ferror-limit=30', STACK, FLUSH, '-o', 'a.out'];
+    const args = [
+      `-std=${std}`,
+      '-O2',
+      '-g',
+      '-gdwarf-4',
+      '-fno-color-diagnostics',
+      '-ferror-limit=30',
+      STACK,
+      FLUSH,
+      '-o',
+      'a.out',
+    ];
     if (cxx) args.push('-fno-exceptions');
     const r = await clang(cxx, args, code);
     const wasm = r.ok ? r.files?.['a.out'] : null;
@@ -75,8 +90,12 @@ const BITS = /^[ \t]*#[ \t]*include[ \t]*<bits\/stdc\+\+\.h>/m;
 const pchByStd = new Map();
 function precompiledBits(std) {
   if (!pchByStd.has(std)) {
-    pchByStd.set(std, run(['clang++', `-std=${std}`, '-I', 'inc', '-x', 'c++-header', 'inc/bits/stdc++.h', '-o', 'bits.pch'], {})
-      .then((r) => r.files?.['bits.pch'] ?? null));
+    pchByStd.set(
+      std,
+      run(['clang++', `-std=${std}`, '-I', 'inc', '-x', 'c++-header', 'inc/bits/stdc++.h', '-o', 'bits.pch'], {}).then(
+        (r) => r.files?.['bits.pch'] ?? null,
+      ),
+    );
   }
   return pchByStd.get(std);
 }
@@ -101,13 +120,20 @@ function completions(stdout, prefix, member) {
       continue;
     }
     const type = /^\[#(.*?)#\]/.exec(pattern)?.[1] ?? '';
-    const signature = pattern.replace(/^\[#.*?#\]/, '').replace(/\[#(.*?)#\]/g, '$1').replace(/<#|#>|\{#|#\}/g, '')
+    const signature = pattern
+      .replace(/^\[#.*?#\]/, '')
+      .replace(/\[#(.*?)#\]/g, '$1')
+      .replace(/<#|#>|\{#|#\}/g, '')
       .slice(name.length);
     byName.set(name, { name, type, signature, overloads: 1 });
   }
   // Names that match the typed capitalization first, then shorter (usually more common) ones.
-  const items = [...byName.values()].sort((a, b) => (b.name.startsWith(prefix) - a.name.startsWith(prefix))
-    || a.name.length - b.name.length || (a.name < b.name ? -1 : 1));
+  const items = [...byName.values()].sort(
+    (a, b) =>
+      b.name.startsWith(prefix) - a.name.startsWith(prefix) ||
+      a.name.length - b.name.length ||
+      (a.name < b.name ? -1 : 1),
+  );
   return { items: items.slice(0, MAX_ITEMS), more: items.length > MAX_ITEMS };
 }
 

@@ -13,7 +13,9 @@ BOJ.resultBox = (() => {
     tab.content.replaceChildren(...nodes);
     frame.open('result');
   };
-  const hide = () => { if (frame.shown() === 'result') frame.close(); };
+  const hide = () => {
+    if (frame.shown() === 'result') frame.close();
+  };
 
   // Building blocks for what goes in the tab.
   const text = (s, color) => {
@@ -28,14 +30,26 @@ BOJ.resultBox = (() => {
   };
   // A message in a tinted box, e.g. a compile error.
   const errorBox = (nodes) => {
-    const box = el('div', { background: 'rgba(229,57,53,.08)', borderRadius: '6px', padding: '8px 10px', marginTop: '4px' });
+    const box = el('div', {
+      background: 'rgba(229,57,53,.08)',
+      borderRadius: '6px',
+      padding: '8px 10px',
+      marginTop: '4px',
+    });
     box.append(...nodes);
     return box;
   };
 
   // A run's verdict as a heading: a large coloured title and, after it, grey details.
   const heading = (title, color, detail = '') => {
-    const row = el('div', { display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px 12px', margin: '2px 0 10px', fontFamily: 'sans-serif' });
+    const row = el('div', {
+      display: 'flex',
+      alignItems: 'baseline',
+      flexWrap: 'wrap',
+      gap: '4px 12px',
+      margin: '2px 0 10px',
+      fontFamily: 'sans-serif',
+    });
     row.append(el('span', { fontSize: '19px', fontWeight: '600', color }, { textContent: title }));
     if (detail) row.append(el('span', { fontSize: '13px', color: '#777' }, { textContent: detail }));
     return row;
@@ -45,10 +59,23 @@ BOJ.resultBox = (() => {
   const STATUS = { bad: ['✕', '#e5534b'], good: ['✓', '#2e9e4f'], ran: ['▶', '#999'] };
   const statusIcon = (status) => {
     const [mark, color] = STATUS[status];
-    return el('span', {
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '13px', height: '13px',
-      borderRadius: '3px', background: color, color: '#fff', fontSize: '9px', fontWeight: 'bold', marginRight: '3px',
-    }, { textContent: mark });
+    return el(
+      'span',
+      {
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '13px',
+        height: '13px',
+        borderRadius: '3px',
+        background: color,
+        color: '#fff',
+        fontSize: '9px',
+        fontWeight: 'bold',
+        marginRight: '3px',
+      },
+      { textContent: mark },
+    );
   };
 
   // A row of case chips (Testcase and Test Result tabs): one case shown at a time, so the panel
@@ -56,26 +83,50 @@ BOJ.resultBox = (() => {
   // items: [{ label, status?, onRemove? }]; onSelect(i); extra: nodes after the chips (e.g. +).
   // A chip with onRemove shows × while the mouse is over it.
   function chips(items, selected, onSelect, extra = []) {
-    const row = el('div', { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', marginBottom: '12px' });
+    const row = el('div', {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: '6px',
+      marginBottom: '12px',
+    });
     items.forEach((item, i) => {
       const on = i === selected;
-      const chip = el('button', {
-        display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 12px', border: 'none',
-        borderRadius: '7px', cursor: 'pointer', font: '13px sans-serif',
-        background: on ? 'rgba(127,127,127,.18)' : 'none', fontWeight: on ? '600' : '',
-        color: on ? '#222' : '#666',
-      }, { onclick: () => onSelect(i) });
+      const chip = el(
+        'button',
+        {
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '4px',
+          padding: '5px 12px',
+          border: 'none',
+          borderRadius: '7px',
+          cursor: 'pointer',
+          font: '13px sans-serif',
+          background: on ? 'rgba(127,127,127,.18)' : 'none',
+          fontWeight: on ? '600' : '',
+          color: on ? '#222' : '#666',
+        },
+        { onclick: () => onSelect(i) },
+      );
       if (item.status) chip.append(statusIcon(item.status));
       chip.append(item.label);
       if (item.onRemove) {
-        const x = el('span', { visibility: 'hidden', color: '#888', padding: '0 2px', marginRight: '-6px' },
-          { textContent: '×', title: 'Delete this case' });
+        const x = el(
+          'span',
+          { visibility: 'hidden', color: '#888', padding: '0 2px', marginRight: '-6px' },
+          { textContent: '×', title: 'Delete this case' },
+        );
         x.onclick = (e) => {
           e.stopPropagation();
           item.onRemove();
         };
-        chip.onmouseenter = () => { x.style.visibility = 'visible'; };
-        chip.onmouseleave = () => { x.style.visibility = 'hidden'; };
+        chip.onmouseenter = () => {
+          x.style.visibility = 'visible';
+        };
+        chip.onmouseleave = () => {
+          x.style.visibility = 'hidden';
+        };
         chip.append(x);
       }
       row.append(chip);

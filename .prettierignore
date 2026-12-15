@@ -1,0 +1,9 @@
+# Vendored or generated: kept as their authors wrote them.
+third_party/
+test/third_party/
+licenses/
+dist/
+# Test inputs, and prose (formatted by hand).
+test/cases/
+*.md
+package-lock.json

@@ -16,8 +16,10 @@ BOJ.problemCache = (() => {
   function slim(doc) {
     const pick = (selector) => doc.querySelector(selector)?.outerHTML ?? '';
     const lang = doc.documentElement.innerHTML.match(/var problem_lang = (\d+)/)?.[1] ?? '0';
-    return `<!DOCTYPE html><html><body>${pick('#problem_title')}${pick('#problem-info')}${pick('#problem-body')}`
-      + `<script>var problem_lang = ${lang};</script></body></html>`;
+    return (
+      `<!DOCTYPE html><html><body>${pick('#problem_title')}${pick('#problem-info')}${pick('#problem-body')}` +
+      `<script>var problem_lang = ${lang};</script></body></html>`
+    );
   }
 
   // doc: a problem page (with #problem-body).
@@ -31,9 +33,10 @@ BOJ.problemCache = (() => {
   }
 
   // Calls fn() when the problem's stored copy changes (e.g. its page was opened in another tab).
-  const onChange = (id, fn) => chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes[key(id)]?.newValue) fn();
-  });
+  const onChange = (id, fn) =>
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes[key(id)]?.newValue) fn();
+    });
 
   return { get, put, onChange };
 })();

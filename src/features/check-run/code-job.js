@@ -24,15 +24,25 @@ BOJ.codeJob = (() => {
     BOJ.editorFrame.setLabel(button, busyText);
     // The wait message says "loading" only when the runtime really has to load first.
     let warm = false;
-    chrome.runtime.sendMessage({ type: 'runtime-status', runtime: lang.runtime })
-      .then((status) => { warm = !!status?.warm; }, () => {});
+    chrome.runtime.sendMessage({ type: 'runtime-status', runtime: lang.runtime }).then(
+      (status) => {
+        warm = !!status?.warm;
+      },
+      () => {},
+    );
     const slow = setTimeout(() => {
       show([text(warm ? busyText : 'Loading the runtime… (takes a few seconds the first time)')]);
     }, 800);
     const started = performance.now();
-    const request = (type, extra) => chrome.runtime.sendMessage({
-      type, code, runtime: lang.runtime, cxx: lang.cxx, std: lang.std, ...extra,
-    });
+    const request = (type, extra) =>
+      chrome.runtime.sendMessage({
+        type,
+        code,
+        runtime: lang.runtime,
+        cxx: lang.cxx,
+        std: lang.std,
+        ...extra,
+      });
     try {
       await work(lang, code, () => ((performance.now() - started) / 1000).toFixed(1), request);
     } catch (e) {

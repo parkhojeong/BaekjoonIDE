@@ -16,9 +16,17 @@ BOJ.editorFrame = (() => {
 
   // ------------------------------------------------------------ bar
 
-  const bar = el('div', {
-    display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', position: 'relative',
-  }, { id: 'boj-panel-code-buttons' });
+  const bar = el(
+    'div',
+    {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '6px',
+      flexWrap: 'wrap',
+      position: 'relative',
+    },
+    { id: 'boj-panel-code-buttons' },
+  );
   const left = el('div', { display: 'flex', alignItems: 'center', gap: '6px', flex: '1' });
   const right = el('div', { display: 'flex', alignItems: 'center', gap: '4px' });
   bar.append(left, right);
@@ -28,7 +36,13 @@ BOJ.editorFrame = (() => {
   const ICON_STYLE = { display: 'inline-flex', alignItems: 'center', gap: '5px' };
   const SIDE_STYLE = {
     // Run: larger, filled
-    action: { padding: '7px 14px', borderRadius: '8px', border: '1px solid #d6d6d6', background: '#f2f2f2', fontWeight: '600' },
+    action: {
+      padding: '7px 14px',
+      borderRadius: '8px',
+      border: '1px solid #d6d6d6',
+      background: '#f2f2f2',
+      fontWeight: '600',
+    },
     // in the card's header: light
     left: { padding: '4px 10px', borderRadius: '6px', border: '1px solid transparent', background: 'none' },
     right: { padding: '5px 7px', borderRadius: '6px', border: '1px solid transparent', background: 'none' },
@@ -39,8 +53,12 @@ BOJ.editorFrame = (() => {
   function addButton(text, { icon, title, shortcut, side = 'left', order = 0 } = {}) {
     const b = el('button', { ...BUTTON_STYLE, ...ICON_STYLE, ...SIDE_STYLE[side], order: String(order) });
     if (side !== 'action') {
-      b.onmouseenter = () => { b.style.background = 'rgba(127,127,127,.15)'; };
-      b.onmouseleave = () => { b.style.background = 'none'; };
+      b.onmouseenter = () => {
+        b.style.background = 'rgba(127,127,127,.15)';
+      };
+      b.onmouseleave = () => {
+        b.style.background = 'none';
+      };
     }
     if (icon) b.insertAdjacentHTML('beforeend', icon);
     b.append(el('span', null, { className: 'boj-panel-label' }));
@@ -62,24 +80,47 @@ BOJ.editorFrame = (() => {
 
   // ------------------------------------------------------------ status line
 
-  const status = el('div', {
-    display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '3px 10px',
-    color: '#777', font: '12px sans-serif', position: 'relative',
-  }, { id: 'boj-editor-status' });
+  const status = el(
+    'div',
+    {
+      display: 'flex',
+      justifyContent: 'space-between',
+      gap: '12px',
+      padding: '3px 10px',
+      color: '#777',
+      font: '12px sans-serif',
+      position: 'relative',
+    },
+    { id: 'boj-editor-status' },
+  );
   const saved = el('span');
   const cursor = el('span');
   // A grip in the middle shows the line can be dragged.
   const grip = el('span', {
-    position: 'absolute', left: '50%', top: '50%', width: '28px', height: '4px', transform: 'translate(-50%, -50%)',
-    borderTop: '1px solid #bbb', borderBottom: '1px solid #bbb', pointerEvents: 'none',
+    position: 'absolute',
+    left: '50%',
+    top: '50%',
+    width: '28px',
+    height: '4px',
+    transform: 'translate(-50%, -50%)',
+    borderTop: '1px solid #bbb',
+    borderBottom: '1px solid #bbb',
+    pointerEvents: 'none',
   });
   status.append(saved, grip, cursor);
 
   let savedAt = null;
-  const showSaved = () => { saved.textContent = savedAt ? `Saved · ${ago(savedAt)}` : ''; };
+  const showSaved = () => {
+    saved.textContent = savedAt ? `Saved · ${ago(savedAt)}` : '';
+  };
   setInterval(showSaved, 30000);
-  const setSaved = (at) => { savedAt = at; showSaved(); };
-  BOJ.page.onCursor(({ line, col }) => { cursor.textContent = `Ln ${line}, Col ${col}`; });
+  const setSaved = (at) => {
+    savedAt = at;
+    showSaved();
+  };
+  BOJ.page.onCursor(({ line, col }) => {
+    cursor.textContent = `Ln ${line}, Col ${col}`;
+  });
 
   // ------------------------------------------------------------ editor height
 
@@ -112,12 +153,16 @@ BOJ.editorFrame = (() => {
         frame = requestAnimationFrame(() => setHeight(editor, height));
       };
       status.addEventListener('pointermove', move);
-      status.addEventListener('pointerup', () => {
-        cancelAnimationFrame(frame);
-        setHeight(editor, height);
-        status.removeEventListener('pointermove', move);
-        if (height !== start) chrome.storage.local.set({ editorHeight: height });
-      }, { once: true });
+      status.addEventListener(
+        'pointerup',
+        () => {
+          cancelAnimationFrame(frame);
+          setHeight(editor, height);
+          status.removeEventListener('pointermove', move);
+          if (height !== start) chrome.storage.local.set({ editorHeight: height });
+        },
+        { once: true },
+      );
     });
     status.ondblclick = () => {
       setHeight(editor, null);
@@ -127,21 +172,51 @@ BOJ.editorFrame = (() => {
 
   // ------------------------------------------------------------ bottom panel
 
-  const panel = el('div', {
-    display: 'flex', flexDirection: 'column', boxSizing: 'border-box',
-    background: '#fff', color: '#222', border: LINE, borderRadius: '8px', overflow: 'hidden',
-  }, { id: 'boj-bottom-panel' });
+  const panel = el(
+    'div',
+    {
+      display: 'flex',
+      flexDirection: 'column',
+      boxSizing: 'border-box',
+      background: '#fff',
+      color: '#222',
+      border: LINE,
+      borderRadius: '8px',
+      overflow: 'hidden',
+    },
+    { id: 'boj-bottom-panel' },
+  );
   const tabRow = el('div', {
-    display: 'flex', alignItems: 'center', gap: '2px', padding: '4px 6px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2px',
+    padding: '4px 6px',
   });
   const tabSpacer = el('div', { flex: '1', order: '99' });
   const body = el('div', {
-    display: 'none', overflow: 'auto', maxHeight: '55vh', padding: '10px 12px', fontSize: '13px', borderTop: LINE,
+    display: 'none',
+    overflow: 'auto',
+    maxHeight: '55vh',
+    padding: '10px 12px',
+    fontSize: '13px',
+    borderTop: LINE,
   });
-  const closeButton = el('button', {
-    display: 'none', width: '24px', height: '24px', padding: '0', border: 'none', background: 'none',
-    color: '#777', cursor: 'pointer', font: '14px sans-serif', order: '100',
-  }, { textContent: '✕', title: 'Close (Esc)', onclick: () => close() });
+  const closeButton = el(
+    'button',
+    {
+      display: 'none',
+      width: '24px',
+      height: '24px',
+      padding: '0',
+      border: 'none',
+      background: 'none',
+      color: '#777',
+      cursor: 'pointer',
+      font: '14px sans-serif',
+      order: '100',
+    },
+    { textContent: '✕', title: 'Close (Esc)', onclick: () => close() },
+  );
   tabRow.append(tabSpacer, closeButton);
   panel.append(tabRow, body);
 
@@ -168,15 +243,30 @@ BOJ.editorFrame = (() => {
   // tab is opened (to rebuild what it shows), with { byUser } when its tab was clicked;
   // order places the tab among the others.
   function addTab(name, label, { onSelect, style, order = 0 } = {}) {
-    const button = el('button', {
-      padding: '4px 10px', border: 'none', borderRadius: '4px', background: 'none',
-      cursor: 'pointer', font: '13px sans-serif', color: '#555', order: String(order),
-    }, { textContent: label, onclick: () => (shown() === name ? close() : open(name, { byUser: true })) });
+    const button = el(
+      'button',
+      {
+        padding: '4px 10px',
+        border: 'none',
+        borderRadius: '4px',
+        background: 'none',
+        cursor: 'pointer',
+        font: '13px sans-serif',
+        color: '#555',
+        order: String(order),
+      },
+      { textContent: label, onclick: () => (shown() === name ? close() : open(name, { byUser: true })) },
+    );
     const content = el('div', { display: 'none', ...style });
     tabRow.insertBefore(button, tabSpacer);
     body.append(content);
     tabs[name] = { button, content, onSelect };
-    return { content, setLabel: (text) => { button.textContent = text; } };
+    return {
+      content,
+      setLabel: (text) => {
+        button.textContent = text;
+      },
+    };
   }
 
   async function open(name, { byUser = false } = {}) {
@@ -190,7 +280,9 @@ BOJ.editorFrame = (() => {
   BOJ.dom.closeOnEscape(isOpen, close);
 
   // Compiler messages marked in the editor (editor.page.js adds these classes).
-  document.head.append(el('style', null, { textContent: `
+  document.head.append(
+    el('style', null, {
+      textContent: `
     .CodeMirror .boj-line-error { background: rgba(229, 57, 53, .12); }
     .CodeMirror .boj-line-warning { background: rgba(245, 159, 0, .14); }
     .CodeMirror .boj-gutter-error .CodeMirror-linenumber { color: #e53935; font-weight: bold; }
@@ -198,7 +290,9 @@ BOJ.editorFrame = (() => {
     .CodeMirror .boj-mark-error { text-decoration: underline wavy #e53935; text-decoration-skip-ink: none; }
     .CodeMirror .boj-mark-warning { text-decoration: underline wavy #d98200; text-decoration-skip-ink: none; }
     .CodeMirror.boj-in-card { border: none !important; border-left: ${LINE} !important; border-right: ${LINE} !important; border-radius: 0 !important; }
-  ` }));
+  `,
+    }),
+  );
 
   // ------------------------------------------------------------ placement
 
@@ -210,9 +304,18 @@ BOJ.editorFrame = (() => {
     const GREY = '#f4f4f5';
     actions.style.margin = '0 0 12px';
     Object.assign(bar.style, {
-      padding: '5px 8px', border: LINE, borderBottom: '1px solid #e2e2e2', borderRadius: '8px 8px 0 0', background: GREY,
+      padding: '5px 8px',
+      border: LINE,
+      borderBottom: '1px solid #e2e2e2',
+      borderRadius: '8px 8px 0 0',
+      background: GREY,
     });
-    Object.assign(status.style, { border: LINE, borderTop: '1px solid #e2e2e2', borderRadius: '0 0 8px 8px', background: GREY });
+    Object.assign(status.style, {
+      border: LINE,
+      borderTop: '1px solid #e2e2e2',
+      borderRadius: '0 0 8px 8px',
+      background: GREY,
+    });
     editor.classList.add('boj-in-card');
     panel.style.margin = '14px 0 10px';
     editor.before(actions, bar);
@@ -232,12 +335,16 @@ BOJ.editorFrame = (() => {
     // Every button of the extension is type="button" and marked data-boj-panel (dom.js).
     // Should one of them still submit BOJ's form, stop it: only BOJ's own submit button may
     // send the code.
-    editor.closest('form')?.addEventListener('submit', (e) => {
-      if (e.submitter?.hasAttribute('data-boj-panel')) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
-    }, true);
+    editor.closest('form')?.addEventListener(
+      'submit',
+      (e) => {
+        if (e.submitter?.hasAttribute('data-boj-panel')) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      },
+      true,
+    );
   }
 
   const findEditor = () => document.querySelector('.CodeMirror');

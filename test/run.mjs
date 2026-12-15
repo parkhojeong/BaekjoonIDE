@@ -31,7 +31,20 @@ import editorHeight from './suites/editor-height.mjs';
 import cleanup from './suites/cleanup.mjs';
 
 // In this order; cleanup last (it closes the windows).
-const SUITES = [examples, warm, completions, editor, workbook, frame, submissions, notes, timer, codeOpen, editorHeight, cleanup];
+const SUITES = [
+  examples,
+  warm,
+  completions,
+  editor,
+  workbook,
+  frame,
+  submissions,
+  notes,
+  timer,
+  codeOpen,
+  editorHeight,
+  cleanup,
+];
 
 const filter = process.argv[2] ?? '';
 const cases = readCases();
@@ -64,7 +77,12 @@ for (const test of tests) {
   console.log(`${problem ? '✗' : '✓'} ${test.name} (${note ?? `${((Date.now() - started) / 1000).toFixed(1)}s`})`);
   if (problem) {
     failed++;
-    console.log(problem.split('\n').map((l) => `    ${l}`).join('\n'));
+    console.log(
+      problem
+        .split('\n')
+        .map((l) => `    ${l}`)
+        .join('\n'),
+    );
   }
 }
 console.log(`\n${tests.length - failed} / ${tests.length} passed`);

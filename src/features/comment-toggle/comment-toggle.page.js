@@ -15,8 +15,7 @@
         const filled = lines.filter((l) => cm.getLine(l).trim() !== '');
         const targets = filled.length ? filled : lines;
 
-        const commented = filled.length > 0
-          && filled.every((l) => cm.getLine(l).trimStart().startsWith(token));
+        const commented = filled.length > 0 && filled.every((l) => cm.getLine(l).trimStart().startsWith(token));
         if (commented) {
           for (const l of targets) {
             const text = cm.getLine(l);
@@ -33,13 +32,17 @@
     });
   }
 
-  window.addEventListener('keydown', (e) => {
-    const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-    if (e.code !== 'Slash' || !(isMac ? e.metaKey : e.ctrlKey) || e.shiftKey || e.altKey) return;
-    const cm = document.querySelector('.CodeMirror')?.CodeMirror;
-    if (!cm?.hasFocus()) return;
-    e.preventDefault();
-    e.stopPropagation();
-    toggleComment(cm);
-  }, true);
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+      if (e.code !== 'Slash' || !(isMac ? e.metaKey : e.ctrlKey) || e.shiftKey || e.altKey) return;
+      const cm = document.querySelector('.CodeMirror')?.CodeMirror;
+      if (!cm?.hasFocus()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      toggleComment(cm);
+    },
+    true,
+  );
 })();

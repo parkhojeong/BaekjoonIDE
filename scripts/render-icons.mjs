@@ -15,7 +15,10 @@ function findChromium() {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
   for (const cache of [join(homedir(), 'Library/Caches/ms-playwright'), join(homedir(), '.cache/ms-playwright')]) {
     if (!existsSync(cache)) continue;
-    for (const dir of readdirSync(cache).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse()) {
+    for (const dir of readdirSync(cache)
+      .filter((d) => /^chromium-\d+$/.test(d))
+      .sort()
+      .reverse()) {
       for (const bin of ['chrome-mac/Chromium.app/Contents/MacOS/Chromium', 'chrome-linux/chrome']) {
         if (existsSync(join(cache, dir, bin))) return join(cache, dir, bin);
       }
@@ -25,8 +28,11 @@ function findChromium() {
 }
 
 const profile = mkdtempSync(join(tmpdir(), 'boj-icons-'));
-const chrome = spawn(findChromium(), ['--headless=new', `--user-data-dir=${profile}`, '--remote-debugging-port=0',
-  '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(
+  findChromium(),
+  ['--headless=new', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', 'about:blank'],
+  { stdio: 'ignore' },
+);
 try {
   let target;
   for (let i = 0; i < 100 && !target; i++) {
@@ -37,7 +43,9 @@ try {
     } catch {}
   }
   const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((resolve) => { ws.onopen = resolve; });
+  await new Promise((resolve) => {
+    ws.onopen = resolve;
+  });
   let seq = 0;
   const waiting = new Map();
   ws.onmessage = ({ data }) => {
@@ -45,15 +53,21 @@ try {
     waiting.get(m.id)?.(m.result);
     waiting.delete(m.id);
   };
-  const send = (method, params = {}) => new Promise((resolve) => {
-    waiting.set(++seq, resolve);
-    ws.send(JSON.stringify({ id: seq, method, params }));
-  });
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      waiting.set(++seq, resolve);
+      ws.send(JSON.stringify({ id: seq, method, params }));
+    });
 
   const svg = readFileSync(join(ROOT, 'icons', 'icon.svg'), 'utf8');
   await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
   for (const size of SIZES) {
-    await send('Emulation.setDeviceMetricsOverride', { width: size, height: size, deviceScaleFactor: 1, mobile: false });
+    await send('Emulation.setDeviceMetricsOverride', {
+      width: size,
+      height: size,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
     const html = `<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`;
     await send('Page.navigate', { url: `data:text/html;charset=utf-8,${encodeURIComponent(html)}` });
     await sleep(300);
@@ -63,6 +77,8 @@ try {
   }
 } finally {
   chrome.kill();
-  try { rmSync(profile, { recursive: true, force: true }); } catch {}
+  try {
+    rmSync(profile, { recursive: true, force: true });
+  } catch {}
 }
 process.exit(0);

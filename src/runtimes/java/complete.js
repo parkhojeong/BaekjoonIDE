@@ -22,13 +22,64 @@ const DEFAULT_PACKAGES = ['java/lang', 'java/util', 'java/io', 'java/math', 'jav
 const SHIMS = ['Scanner', 'InputStreamReader', 'OutputStreamWriter'];
 
 const PRIMITIVES = ['int', 'long', 'double', 'boolean', 'char', 'float', 'short', 'byte', 'void'];
-const KEYWORDS = ['abstract', 'assert', 'break', 'case', 'catch', 'class', 'continue', 'default', 'do', 'else', 'enum',
-  'extends', 'false', 'final', 'finally', 'for', 'if', 'implements', 'import', 'instanceof', 'interface', 'new', 'null',
-  'package', 'private', 'protected', 'public', 'record', 'return', 'static', 'super', 'switch', 'this', 'throw', 'throws',
-  'true', 'try', 'var', 'while', 'yield', ...PRIMITIVES];
+const KEYWORDS = [
+  'abstract',
+  'assert',
+  'break',
+  'case',
+  'catch',
+  'class',
+  'continue',
+  'default',
+  'do',
+  'else',
+  'enum',
+  'extends',
+  'false',
+  'final',
+  'finally',
+  'for',
+  'if',
+  'implements',
+  'import',
+  'instanceof',
+  'interface',
+  'new',
+  'null',
+  'package',
+  'private',
+  'protected',
+  'public',
+  'record',
+  'return',
+  'static',
+  'super',
+  'switch',
+  'this',
+  'throw',
+  'throws',
+  'true',
+  'try',
+  'var',
+  'while',
+  'yield',
+  ...PRIMITIVES,
+];
 // Words that can stand right before a name without being its type.
 const NOT_A_TYPE = new Set(KEYWORDS.filter((k) => !PRIMITIVES.includes(k) && k !== 'var'));
-const MODIFIERS = new Set(['public', 'private', 'protected', 'static', 'final', 'abstract', 'synchronized', 'native', 'transient', 'volatile', 'default']);
+const MODIFIERS = new Set([
+  'public',
+  'private',
+  'protected',
+  'static',
+  'final',
+  'abstract',
+  'synchronized',
+  'native',
+  'transient',
+  'volatile',
+  'default',
+]);
 
 // Types: { k: 'class', name: 'java/util/List' | source name, args: [type] } | { k: 'var', name } |
 //        { k: 'prim', name } | { k: 'array', of: type }
@@ -43,24 +94,37 @@ function signatureReader(s) {
   const type = () => {
     const c = s[i++];
     switch (c) {
-      case 'B': return { k: 'prim', name: 'byte' };
-      case 'C': return { k: 'prim', name: 'char' };
-      case 'D': return { k: 'prim', name: 'double' };
-      case 'F': return { k: 'prim', name: 'float' };
-      case 'I': return { k: 'prim', name: 'int' };
-      case 'J': return { k: 'prim', name: 'long' };
-      case 'S': return { k: 'prim', name: 'short' };
-      case 'Z': return { k: 'prim', name: 'boolean' };
-      case 'V': return { k: 'prim', name: 'void' };
-      case '[': return { k: 'array', of: type() };
+      case 'B':
+        return { k: 'prim', name: 'byte' };
+      case 'C':
+        return { k: 'prim', name: 'char' };
+      case 'D':
+        return { k: 'prim', name: 'double' };
+      case 'F':
+        return { k: 'prim', name: 'float' };
+      case 'I':
+        return { k: 'prim', name: 'int' };
+      case 'J':
+        return { k: 'prim', name: 'long' };
+      case 'S':
+        return { k: 'prim', name: 'short' };
+      case 'Z':
+        return { k: 'prim', name: 'boolean' };
+      case 'V':
+        return { k: 'prim', name: 'void' };
+      case '[':
+        return { k: 'array', of: type() };
       case 'T': {
         const end = s.indexOf(';', i);
         const name = s.slice(i, end);
         i = end + 1;
         return { k: 'var', name };
       }
-      case '*': return OBJECT_TYPE;
-      case '+': case '-': return type(); // "? extends X" / "? super X": X is close enough
+      case '*':
+        return OBJECT_TYPE;
+      case '+':
+      case '-':
+        return type(); // "? extends X" / "? super X": X is close enough
       case 'L': {
         let name = '';
         let args = [];
@@ -71,7 +135,8 @@ function signatureReader(s) {
             args = [];
             while (s[i] !== '>') args.push(type());
             i++;
-          } else if (ch === '.') { // inner class of a generic class
+          } else if (ch === '.') {
+            // inner class of a generic class
             name += '$';
             args = [];
           } else {
@@ -80,7 +145,8 @@ function signatureReader(s) {
         }
         return classType(name, args);
       }
-      default: throw new Error(`bad signature ${s}`);
+      default:
+        throw new Error(`bad signature ${s}`);
     }
   };
   // "<T:Lbound;U::Lbound;>" -> ['T', 'U']
@@ -171,7 +237,8 @@ function readClass(bytes) {
       pos += 6;
       const { Signature } = attributes();
       // public or protected, not synthetic
-      if ((flags & 0x0005) && !(flags & 0x1000)) list.push({ name: memberName, static: !!(flags & 0x0008), signature: Signature ?? descriptor });
+      if (flags & 0x0005 && !(flags & 0x1000))
+        list.push({ name: memberName, static: !!(flags & 0x0008), signature: Signature ?? descriptor });
     }
     return list;
   };
@@ -222,16 +289,20 @@ async function loadLibrary() {
     pos += 4 + size;
   }
   // The replacement classes, by the name the user's program knows them under.
-  const shims = await Promise.all(SHIMS.map(async (name) => (await fetch(new URL(`./shims/${name}.java`, import.meta.url))).text()));
+  const shims = await Promise.all(
+    SHIMS.map(async (name) => (await fetch(new URL(`./shims/${name}.java`, import.meta.url))).text()),
+  );
   const shimClasses = new Map();
   shims.forEach((source) => {
-    for (const c of scanSource(source).classes) shimClasses.set(c.name, { ...c, methods: c.methods.filter((m) => m.public), fields: [] });
+    for (const c of scanSource(source).classes)
+      shimClasses.set(c.name, { ...c, methods: c.methods.filter((m) => m.public), fields: [] });
   });
   // simple name -> full name, for the packages offered without an import
   const simple = new Map();
   for (const pkg of [...DEFAULT_PACKAGES].reverse()) {
     for (const name of classes.keys()) {
-      if (name.slice(0, name.lastIndexOf('/')) === pkg && !name.includes('$') && classes.get(name).public) simple.set(name.slice(pkg.length + 1), name);
+      if (name.slice(0, name.lastIndexOf('/')) === pkg && !name.includes('$') && classes.get(name).public)
+        simple.set(name.slice(pkg.length + 1), name);
     }
   }
   return { classes, shimClasses, simple };
@@ -242,7 +313,8 @@ async function loadLibrary() {
 // -> [{ t: 'id' | 'num' | 'str' | 'op', v, at }] (comments dropped)
 function tokenize(source) {
   const tokens = [];
-  const re = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"""[\s\S]*?(?:"""|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|[A-Za-z_$][\w$]*|\d[\w.]*|::|->|\.\.\.|\S/g;
+  const re =
+    /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"""[\s\S]*?(?:"""|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|[A-Za-z_$][\w$]*|\d[\w.]*|::|->|\.\.\.|\S/g;
   for (let m; (m = re.exec(source));) {
     const v = m[0];
     if (v.startsWith('//') || v.startsWith('/*')) continue;
@@ -328,10 +400,10 @@ function scanSource(source, tokens = tokenize(source)) {
   const variables = [];
   const classes = [];
   const closeOf = new Map();
-  const blocks = [];         // indices of the "{" currently open
-  const classStack = [];     // classes whose body is open
-  let pendingClass = null;   // declared, body not opened yet
-  let pendingParams = [];    // parameters waiting for the block they belong to
+  const blocks = []; // indices of the "{" currently open
+  const classStack = []; // classes whose body is open
+  let pendingClass = null; // declared, body not opened yet
+  let pendingParams = []; // parameters waiting for the block they belong to
 
   // Modifiers (and annotations) right before token i.
   const modifiersBefore = (i) => {
@@ -374,7 +446,15 @@ function scanSource(source, tokens = tokenize(source)) {
     if (['class', 'interface', 'enum', 'record'].includes(token.v) && tokens[i + 1]?.t === 'id') {
       const declared = parseType(tokens, i + 1);
       if (!declared) continue;
-      const c = { name: declared.type.name, typeParams: declared.type.args.map((a) => a.name), supers: [], fields: [], methods: [], open: -1, close: Infinity };
+      const c = {
+        name: declared.type.name,
+        typeParams: declared.type.args.map((a) => a.name),
+        supers: [],
+        fields: [],
+        methods: [],
+        open: -1,
+        close: Infinity,
+      };
       let j = declared.next;
       if (token.v === 'record' && tokens[j]?.v === '(') {
         const end = matching(tokens, j);
@@ -397,7 +477,11 @@ function scanSource(source, tokens = tokenize(source)) {
           j++;
         }
       }
-      if (token.v === 'enum') c.methods.push({ name: 'ordinal', static: false, public: true, typeParams: [], params: [], ret: { k: 'prim', name: 'int' } }, { name: 'name', static: false, public: true, typeParams: [], params: [], ret: classType(STRING) });
+      if (token.v === 'enum')
+        c.methods.push(
+          { name: 'ordinal', static: false, public: true, typeParams: [], params: [], ret: { k: 'prim', name: 'int' } },
+          { name: 'name', static: false, public: true, typeParams: [], params: [], ret: classType(STRING) },
+        );
       classes.push(c);
       pendingClass = c;
       i = j - 1;
@@ -425,7 +509,14 @@ function scanSource(source, tokens = tokenize(source)) {
         pendingParams.push(variable);
         k = parameter.next + 2;
       }
-      owner().methods.push({ name: nameToken.v, static: modifiers.has('static'), public: modifiers.has('public'), typeParams: [], params, ret: declared.type });
+      owner().methods.push({
+        name: nameToken.v,
+        static: modifiers.has('static'),
+        public: modifiers.has('public'),
+        typeParams: [],
+        params,
+        ret: declared.type,
+      });
       i = end;
       continue;
     }
@@ -438,7 +529,12 @@ function scanSource(source, tokens = tokenize(source)) {
     if (type.k === 'class' && type.name === 'var') type = inferInitializer(tokens, declared.next + 1);
     const inParens = before === '(' || (before === ',' && after !== '=' && after !== ';');
     const add = (index, t) => {
-      const variable = { name: tokens[index].v, type: t, at: index, block: blocks.length ? blocks[blocks.length - 1] : -1 };
+      const variable = {
+        name: tokens[index].v,
+        type: t,
+        at: index,
+        block: blocks.length ? blocks[blocks.length - 1] : -1,
+      };
       variables.push(variable);
       if (atClassLevel()) owner().fields.push({ name: variable.name, static: modifiers.has('static'), type: t });
       // A parameter-like declaration (catch, for, lambda with types) belongs to the block that follows.
@@ -454,7 +550,8 @@ function scanSource(source, tokens = tokenize(source)) {
         else if (')]}'.includes(v) && tokens[k].t === 'op') {
           if (--depth < 0) break;
         } else if (depth === 0 && (v === ';' || v === ':')) break;
-        else if (depth === 0 && v === ',' && tokens[k + 1]?.t === 'id' && ['=', ',', ';'].includes(tokens[k + 2]?.v)) add(k + 1, declared.type);
+        else if (depth === 0 && v === ',' && tokens[k + 1]?.t === 'id' && ['=', ',', ';'].includes(tokens[k + 2]?.v))
+          add(k + 1, declared.type);
       }
     }
     i = declared.next;
@@ -469,7 +566,11 @@ function inferInitializer(tokens, i) {
   if (value?.v === 'new') return parseType(tokens, i + 2)?.type ?? OBJECT_TYPE;
   if (value?.t === 'str') return classType(STRING);
   if (value?.t === 'chr') return { k: 'prim', name: 'char' };
-  if (value?.t === 'num') return { k: 'prim', name: /[.eE]/.test(value.v) && !/^0x/i.test(value.v) ? 'double' : /[lL]$/.test(value.v) ? 'long' : 'int' };
+  if (value?.t === 'num')
+    return {
+      k: 'prim',
+      name: /[.eE]/.test(value.v) && !/^0x/i.test(value.v) ? 'double' : /[lL]$/.test(value.v) ? 'long' : 'int',
+    };
   if (value?.v === 'true' || value?.v === 'false') return { k: 'prim', name: 'boolean' };
   return OBJECT_TYPE;
 }
@@ -500,10 +601,15 @@ function analysis(lib, scan, cursor) {
     const parts = written.split('.');
     for (let n = parts.length; n >= 1; n--) {
       const head = parts.slice(0, n).join('/');
-      const rest = parts.slice(n).map((p) => `$${p}`).join('');
+      const rest = parts
+        .slice(n)
+        .map((p) => `$${p}`)
+        .join('');
       if (lib.classes.has(head + rest)) return head + rest;
       if (n === 1) {
-        const known = lib.simple.get(parts[0]) ?? importedPackages.map((p) => `${p}/${parts[0]}`).find((name) => lib.classes.has(name));
+        const known =
+          lib.simple.get(parts[0]) ??
+          importedPackages.map((p) => `${p}/${parts[0]}`).find((name) => lib.classes.has(name));
         if (known && lib.classes.has(known + rest)) return known + rest;
       }
     }
@@ -517,7 +623,9 @@ function analysis(lib, scan, cursor) {
     const user = userClass(type.name) ?? userClass(type.name.slice(type.name.lastIndexOf('.') + 1));
     if (user) return { c: user, user: true };
     if (lib.shimClasses.has(type.name)) return { c: lib.shimClasses.get(type.name), user: true };
-    const written = imported.get(type.name.split('.')[0]) ? imported.get(type.name.split('.')[0]) + type.name.slice(type.name.split('.')[0].length) : type.name;
+    const written = imported.get(type.name.split('.')[0])
+      ? imported.get(type.name.split('.')[0]) + type.name.slice(type.name.split('.')[0].length)
+      : type.name;
     const name = libraryName(written);
     return name ? { c: lib.classes.get(name) } : null;
   };
@@ -533,7 +641,10 @@ function analysis(lib, scan, cursor) {
   // arguments filled in: [{ name, static, params?, ret | type }]
   const membersOf = (type) => {
     if (type.k === 'array') {
-      return [{ name: 'length', static: false, type: { k: 'prim', name: 'int' } }, { name: 'clone', static: false, params: [], ret: type }];
+      return [
+        { name: 'length', static: false, type: { k: 'prim', name: 'int' } },
+        { name: 'clone', static: false, params: [], ret: type },
+      ];
     }
     const members = [];
     const seen = new Set();
@@ -542,9 +653,15 @@ function analysis(lib, scan, cursor) {
       if (!found || seen.has(found.c.name)) return;
       seen.add(found.c.name);
       const bindings = new Map(found.c.typeParams.map((p, i) => [p, t.args[i] ?? OBJECT_TYPE]));
-      for (const f of found.c.fields) members.push({ name: f.name, static: f.static, type: substitute(f.type, bindings) });
+      for (const f of found.c.fields)
+        members.push({ name: f.name, static: f.static, type: substitute(f.type, bindings) });
       for (const m of found.c.methods) {
-        members.push({ name: m.name, static: m.static, params: m.params.map((p) => substitute(p, bindings)), ret: substitute(m.ret, bindings) });
+        members.push({
+          name: m.name,
+          static: m.static,
+          params: m.params.map((p) => substitute(p, bindings)),
+          ret: substitute(m.ret, bindings),
+        });
       }
       for (const base of found.c.supers) visit(substitute(base, bindings));
     };
@@ -592,7 +709,10 @@ function expressionType(a, end) {
       if (open < 0) return null;
       let nameAt = open - 1;
       if (tokens[nameAt]?.v === '>') nameAt = matching2(tokens, nameAt) - 1; // new ArrayList<Integer>(...)
-      if (tokens[nameAt]?.t === 'id' && !['if', 'while', 'for', 'switch', 'catch', 'return', 'synchronized'].includes(tokens[nameAt].v)) {
+      if (
+        tokens[nameAt]?.t === 'id' &&
+        !['if', 'while', 'for', 'switch', 'catch', 'return', 'synchronized'].includes(tokens[nameAt].v)
+      ) {
         // new Type(...) (possibly qualified): the chain starts here
         let typeStart = nameAt;
         while (tokens[typeStart - 1]?.v === '.' && tokens[typeStart - 2]?.t === 'id') typeStart -= 2;
@@ -637,7 +757,7 @@ function expressionType(a, end) {
   };
 
   let current = null; // { type, static }
-  let qualified = '';  // "java.util" while walking a package name
+  let qualified = ''; // "java.util" while walking a package name
   for (const [index, segment] of segments.entries()) {
     let type = null;
     let isStatic = false;
@@ -645,7 +765,8 @@ function expressionType(a, end) {
       type = segment.type;
     } else if (!current && !qualified && segment.id) {
       const local = segment.id === 'this' ? null : a.variable(segment.id);
-      if (segment.id === 'this') type = a.enclosing ? Object.assign(classType(a.enclosing.name), { source: true }) : null;
+      if (segment.id === 'this')
+        type = a.enclosing ? Object.assign(classType(a.enclosing.name), { source: true }) : null;
       else if (local) type = local.type;
       else if ((type = a.namedClass(segment.id))) isStatic = true;
       else if (index < segments.length - 1) {
@@ -658,13 +779,18 @@ function expressionType(a, end) {
       else if (index < segments.length - 1) continue;
     } else {
       // A member of the type so far (or of the enclosing class, for a bare call).
-      const owner = current ? current.type : (a.enclosing && Object.assign(classType(a.enclosing.name), { source: true }));
+      const owner = current
+        ? current.type
+        : a.enclosing && Object.assign(classType(a.enclosing.name), { source: true });
       if (!owner || owner.k === 'prim') return null;
-      const members = a.membersOf(owner).filter((m) => m.name === (segment.call ?? segment.id) && !!m.params === !!segment.call);
+      const members = a
+        .membersOf(owner)
+        .filter((m) => m.name === (segment.call ?? segment.id) && !!m.params === !!segment.call);
       const member = members.find((m) => m.params?.length === segment.args) ?? members[0];
       if (member) type = member.ret ?? member.type;
       // Outer.Inner
-      else if (current?.static && segment.id && (type = a.namedClass(`${current.type.name}.${segment.id}`))) isStatic = true;
+      else if (current?.static && segment.id && (type = a.namedClass(`${current.type.name}.${segment.id}`)))
+        isStatic = true;
     }
     type = type && element(type, segment.indexes);
     if (!type) return null;
@@ -765,14 +891,26 @@ async function complete({ code, line, col, prefix = '' }) {
     for (const name of lib.shimClasses.keys()) offer(name, 'java.util', '', 1);
     for (const [name, full] of lib.simple) {
       const pkg = full.slice(0, full.lastIndexOf('/'));
-      offer(name, pkg.replaceAll('/', '.'), '', ['java/lang', 'java/util', 'java/io'].includes(pkg) && !/Exception|Error/.test(name) ? 1 : 2);
+      offer(
+        name,
+        pkg.replaceAll('/', '.'),
+        '',
+        ['java/lang', 'java/util', 'java/io'].includes(pkg) && !/Exception|Error/.test(name) ? 1 : 2,
+      );
     }
     for (const word of KEYWORDS) offer(word, '', '', 1);
   }
 
   const wanted = prefix.toLowerCase();
-  const items = [...byName.values()].filter((item) => item.name.toLowerCase().startsWith(wanted))
-    .sort((x, y) => (y.name.startsWith(prefix) - x.name.startsWith(prefix)) || x.rank - y.rank || x.name.length - y.name.length || (x.name < y.name ? -1 : 1))
+  const items = [...byName.values()]
+    .filter((item) => item.name.toLowerCase().startsWith(wanted))
+    .sort(
+      (x, y) =>
+        y.name.startsWith(prefix) - x.name.startsWith(prefix) ||
+        x.rank - y.rank ||
+        x.name.length - y.name.length ||
+        (x.name < y.name ? -1 : 1),
+    )
     .map(({ rank, ...item }) => item);
   return { ok: true, items: items.slice(0, MAX_ITEMS), more: items.length > MAX_ITEMS };
 }

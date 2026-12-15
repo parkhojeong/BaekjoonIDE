@@ -26,11 +26,23 @@ BOJ.customTestsEditor = (() => {
   // new text; none makes it read-only.
   const MAX_HEIGHT = 220;
   const area = (value, placeholder, onInput) => {
-    const t = el('textarea', {
-      width: '100%', boxSizing: 'border-box', resize: 'none', overflowY: 'auto', padding: '6px 8px',
-      font: '12px/1.45 Menlo, Consolas, monospace', border: '1px solid #ccc', borderRadius: '6px',
-      background: onInput ? '#fff' : '#f7f7f7', color: '#222', display: 'block',
-    }, { value, placeholder, spellcheck: false, readOnly: !onInput, rows: 1 });
+    const t = el(
+      'textarea',
+      {
+        width: '100%',
+        boxSizing: 'border-box',
+        resize: 'none',
+        overflowY: 'auto',
+        padding: '6px 8px',
+        font: '12px/1.45 Menlo, Consolas, monospace',
+        border: '1px solid #ccc',
+        borderRadius: '6px',
+        background: onInput ? '#fff' : '#f7f7f7',
+        color: '#222',
+        display: 'block',
+      },
+      { value, placeholder, spellcheck: false, readOnly: !onInput, rows: 1 },
+    );
     const fit = () => {
       t.style.height = 'auto';
       t.style.height = `${Math.min(MAX_HEIGHT, Math.max(36, t.scrollHeight + 2))}px`;
@@ -41,7 +53,9 @@ BOJ.customTestsEditor = (() => {
       onInput?.(t.value);
     });
     // Keep keystrokes here away from the editor's shortcuts (but ⌘' still runs).
-    t.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') e.stopPropagation();
+    });
     return t;
   };
   // A label (with optional buttons on its right) over a field.
@@ -90,32 +104,53 @@ BOJ.customTestsEditor = (() => {
       render();
     };
 
-    const save = (then) => store.save(tests).then(() => {
-      updateCount(tests);
-      then?.();
-    });
+    const save = (then) =>
+      store.save(tests).then(() => {
+        updateCount(tests);
+        then?.();
+      });
     // Add a case (blank or a copy) and show it, with the cursor in its input.
     const addCase = (test) => {
       tests.push(test);
       selected = { kind: 'case', index: tests.length - 1 };
-      save(() => render().then(() => tab.content.querySelector('textarea:not([readonly])')?.focus({ preventScroll: true })));
+      save(() =>
+        render().then(() => tab.content.querySelector('textarea:not([readonly])')?.focus({ preventScroll: true })),
+      );
     };
     const removeCase = (i) => {
       tests.splice(i, 1);
-      if (selected?.kind === 'case' && selected.index >= i) selected = { kind: 'case', index: Math.max(0, selected.index - 1) };
+      if (selected?.kind === 'case' && selected.index >= i)
+        selected = { kind: 'case', index: Math.max(0, selected.index - 1) };
       save(() => render());
     };
 
-    const plus = el('button', {
-      padding: '2px 10px', border: 'none', background: 'none', cursor: 'pointer', color: '#888', font: '18px/1 sans-serif',
-    }, { textContent: '+', title: 'Add a case of your own', onclick: () => addCase({ input: '', output: '' }) });
-    const row = chips(items.map((it) => (it.kind === 'case' ? { label: it.label, onRemove: () => removeCase(it.index) } : { label: it.label })),
-      at, select, [plus]);
+    const plus = el(
+      'button',
+      {
+        padding: '2px 10px',
+        border: 'none',
+        background: 'none',
+        cursor: 'pointer',
+        color: '#888',
+        font: '18px/1 sans-serif',
+      },
+      { textContent: '+', title: 'Add a case of your own', onclick: () => addCase({ input: '', output: '' }) },
+    );
+    const row = chips(
+      items.map((it) =>
+        it.kind === 'case' ? { label: it.label, onRemove: () => removeCase(it.index) } : { label: it.label },
+      ),
+      at,
+      select,
+      [plus],
+    );
 
     const parts = [row];
     if (problemError) {
       const warn = note(`Could not load the problem's examples: ${problemError} `, '#b26a00');
-      warn.append(el('a', null, { href: `/problem/${BOJ.problem.id}`, target: '_blank', textContent: 'Open the problem page' }));
+      warn.append(
+        el('a', null, { href: `/problem/${BOJ.problem.id}`, target: '_blank', textContent: 'Open the problem page' }),
+      );
       warn.style.marginBottom = '8px';
       parts.push(warn);
     }
@@ -127,7 +162,7 @@ BOJ.customTestsEditor = (() => {
       parts.push(
         field('Input', area(sample.input, '')),
         field('Output', area(sample.output, '')),
-        note('The problem\'s example (read-only)'),
+        note("The problem's example (read-only)"),
       );
     } else {
       const test = tests[selected.index];
@@ -141,9 +176,21 @@ BOJ.customTestsEditor = (() => {
         timer = setTimeout(flush, 300);
       };
       parts.push(
-        field('Input', area(test.input, 'Input data', (v) => { test.input = v; persist(); })),
-        field('Expected output (optional)', area(test.output, 'Empty: just show the output', (v) => { test.output = v; persist(); })),
-        note('Saved as you type · runs together with the problem\'s examples'),
+        field(
+          'Input',
+          area(test.input, 'Input data', (v) => {
+            test.input = v;
+            persist();
+          }),
+        ),
+        field(
+          'Expected output (optional)',
+          area(test.output, 'Empty: just show the output', (v) => {
+            test.output = v;
+            persist();
+          }),
+        ),
+        note("Saved as you type · runs together with the problem's examples"),
       );
     }
     tab.content.replaceChildren(...parts);

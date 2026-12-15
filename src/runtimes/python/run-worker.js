@@ -85,8 +85,10 @@ self.onmessage = async ({ data: { op, code, input = '' } }) => {
     },
   });
   const output = () => ({
-    stdout: streams.stdout.text, stderr: streams.stderr.text,
-    stdoutTruncated: streams.stdout.truncated, stderrTruncated: streams.stderr.truncated,
+    stdout: streams.stdout.text,
+    stderr: streams.stderr.text,
+    stdoutTruncated: streams.stdout.truncated,
+    stderrTruncated: streams.stderr.truncated,
   });
 
   let harness;
@@ -108,7 +110,11 @@ self.onmessage = async ({ data: { op, code, input = '' } }) => {
     pyodide.runPython(HARNESS, { globals: scope });
     harness = (name) => JSON.parse(scope.get(name)(code));
   } catch (e) {
-    self.postMessage({ ok: false, output: `Could not load Python: ${e?.message ?? e}`, error: `Could not load Python: ${e?.message ?? e}` });
+    self.postMessage({
+      ok: false,
+      output: `Could not load Python: ${e?.message ?? e}`,
+      error: `Could not load Python: ${e?.message ?? e}`,
+    });
     return;
   }
 
@@ -134,7 +140,9 @@ self.onmessage = async ({ data: { op, code, input = '' } }) => {
     self.postMessage({
       ...output(),
       exitCode: 1,
-      error: deep ? 'Recursion too deep (a limit of running in the browser; may be fine on BOJ)' : `Runtime error: ${e?.message ?? e}`,
+      error: deep
+        ? 'Recursion too deep (a limit of running in the browser; may be fine on BOJ)'
+        : `Runtime error: ${e?.message ?? e}`,
       ms: Math.round(performance.now() - started),
     });
   }

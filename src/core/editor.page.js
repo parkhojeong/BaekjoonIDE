@@ -47,9 +47,11 @@
         cm.addLineClass(handle, 'gutter', `boj-gutter-${kind}`);
         const word = cm.findWordAt({ line: at, ch: Math.max(0, col - 1) });
         const empty = word.anchor.ch === word.head.ch;
-        const text = cm.markText(empty ? { line: at, ch: 0 } : word.anchor,
+        const text = cm.markText(
+          empty ? { line: at, ch: 0 } : word.anchor,
           empty ? { line: at, ch: cm.getLine(at).length } : word.head,
-          { className: `boj-mark-${kind}`, title: message });
+          { className: `boj-mark-${kind}`, title: message },
+        );
         marked.push(() => {
           cm.removeLineClass(handle, 'background', `boj-line-${kind}`);
           cm.removeLineClass(handle, 'gutter', `boj-gutter-${kind}`);

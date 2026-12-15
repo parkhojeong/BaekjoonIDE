@@ -22,10 +22,16 @@
   if (latest?.code.trim() && latest.code !== current) {
     if (!current.trim()) {
       page.setSource(latest.code);
-      toast(`Loaded your saved draft (${menu.timeText(latest.at)})`, [['Undo', () => page.setSource(current)]], menu.LOADED_MS);
+      toast(
+        `Loaded your saved draft (${menu.timeText(latest.at)})`,
+        [['Undo', () => page.setSource(current)]],
+        menu.LOADED_MS,
+      );
     } else {
-      toast(`You have a saved draft (${menu.timeText(latest.at)})`,
-        [['Load', () => menu.restore(latest.code, 'Loaded the draft')], ['Close']]);
+      toast(`You have a saved draft (${menu.timeText(latest.at)})`, [
+        ['Load', () => menu.restore(latest.code, 'Loaded the draft')],
+        ['Close'],
+      ]);
     }
   }
   menu.showSaved(drafts.length, latest?.at);

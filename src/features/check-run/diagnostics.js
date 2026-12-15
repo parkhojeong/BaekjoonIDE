@@ -22,7 +22,9 @@ BOJ.diagnostics = (() => {
 
   // Mark the errors and warnings in the editor (an empty or clean output clears the marks).
   function mark(output) {
-    const marks = (output ?? '').split('\n').map((line) => line.match(LINE))
+    const marks = (output ?? '')
+      .split('\n')
+      .map((line) => line.match(LINE))
       .filter((m) => m && m[3] !== 'note')
       .map((m) => ({ line: Number(m[1]), col: Number(m[2]), severity: m[3], message: m[4] }));
     BOJ.page.mark(marks);

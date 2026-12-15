@@ -29,14 +29,21 @@ self.onmessage = async ({ data: { code } }) => {
     compiler.setSdk(sdk);
     compiler.setTeaVMClasslib(classlib);
     const diagnostics = [];
-    compiler.onDiagnostic((d) => diagnostics.push({
-      type: d.type, severity: d.severity, file: d.fileName, line: d.lineNumber, col: d.columnNumber, message: d.message,
-    }));
+    compiler.onDiagnostic((d) =>
+      diagnostics.push({
+        type: d.type,
+        severity: d.severity,
+        file: d.fileName,
+        line: d.lineNumber,
+        col: d.columnNumber,
+        message: d.message,
+      }),
+    );
     SUPPORT.forEach((name, i) => compiler.addSourceFile(`${name}.java`, support[i]));
     compiler.addSourceFile('Main.java', rewriteJava(code));
 
-    const compiled = compiler.compile()
-      && await compiler.generateWebAssembly({ outputName: 'app', mainClass: 'BojMain' });
+    const compiled =
+      compiler.compile() && (await compiler.generateWebAssembly({ outputName: 'app', mainClass: 'BojMain' }));
     const output = report(diagnostics, compiled);
     if (!compiled) {
       self.postMessage({ ok: false, output });
@@ -52,7 +59,9 @@ self.onmessage = async ({ data: { code } }) => {
 // Diagnostics as compiler-style lines (clickable in the results, diagnostics.js).
 function report(diagnostics, compiled) {
   const lines = [];
-  const mainMissing = diagnostics.some((d) => d.file === 'BojMain.java' || /should be declared in a file named/.test(d.message));
+  const mainMissing = diagnostics.some(
+    (d) => d.file === 'BojMain.java' || /should be declared in a file named/.test(d.message),
+  );
   if (mainMissing) lines.push('error: the class must be named Main (public class Main, as on BOJ).');
   for (const d of diagnostics) {
     if (d.file === 'BojMain.java') continue;

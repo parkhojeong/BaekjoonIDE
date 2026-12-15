@@ -4,7 +4,7 @@
 import { load } from '../../../third_party/teavm/teavm-runtime.js';
 
 const LIMIT = 1024 * 1024; // per stream; beyond this output is dropped and marked truncated
-const EAGER_CHUNKS = 200;  // first lines are sent as they come, later output in blocks
+const EAGER_CHUNKS = 200; // first lines are sent as they come, later output in blocks
 const BLOCK = 8192;
 
 // What a JVM would have thrown for these WebAssembly traps.
@@ -85,8 +85,12 @@ self.onmessage = async ({ data: { wasm, input } }) => {
   flush('stdout');
   flush('stderr');
   self.postMessage({
-    stdout: streams.stdout.text, stderr: streams.stderr.text,
-    stdoutTruncated: streams.stdout.truncated, stderrTruncated: streams.stderr.truncated,
-    exitCode, error, ms: Math.round(performance.now() - started),
+    stdout: streams.stdout.text,
+    stderr: streams.stderr.text,
+    stdoutTruncated: streams.stdout.truncated,
+    stderrTruncated: streams.stderr.truncated,
+    exitCode,
+    error,
+    ms: Math.round(performance.now() - started),
   });
 };

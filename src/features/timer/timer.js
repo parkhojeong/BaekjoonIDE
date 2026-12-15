@@ -19,24 +19,57 @@ BOJ.timer = (() => {
 
   // ------------------------------------------------------------ the parts
 
-  const box = el('div', {
-    display: 'flex', alignItems: 'center', gap: '4px', marginLeft: 'auto', order: '20',
-    font: '13px sans-serif', color: '#555',
-  }, { id: 'boj-timer' });
+  const box = el(
+    'div',
+    {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '4px',
+      marginLeft: 'auto',
+      order: '20',
+      font: '13px sans-serif',
+      color: '#555',
+    },
+    { id: 'boj-timer' },
+  );
   const icon = el('span', { display: 'inline-flex', marginRight: '2px' }, { title: 'Timer' });
   icon.insertAdjacentHTML('beforeend', ICONS.timer);
 
-  const small = (text, title, onclick, id) => el('button', {
-    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '28px', height: '28px',
-    padding: '0 8px', border: '1px solid #d6d6d6', borderRadius: '6px', background: '#f7f7f7',
-    cursor: 'pointer', font: '12px sans-serif', color: '#444',
-  }, { textContent: text, title, onclick, id });
+  const small = (text, title, onclick, id) =>
+    el(
+      'button',
+      {
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minWidth: '28px',
+        height: '28px',
+        padding: '0 8px',
+        border: '1px solid #d6d6d6',
+        borderRadius: '6px',
+        background: '#f7f7f7',
+        cursor: 'pointer',
+        font: '12px sans-serif',
+        color: '#444',
+      },
+      { textContent: text, title, onclick, id },
+    );
 
   // Not running.
-  const minutes = el('input', {
-    width: '60px', height: '28px', boxSizing: 'border-box', padding: '0 4px 0 6px', border: '1px solid #d6d6d6',
-    borderRadius: '6px', font: '13px sans-serif', textAlign: 'right',
-  }, { type: 'number', min: '1', max: '600', value: '30', id: 'boj-timer-minutes', title: 'Minutes' });
+  const minutes = el(
+    'input',
+    {
+      width: '60px',
+      height: '28px',
+      boxSizing: 'border-box',
+      padding: '0 4px 0 6px',
+      border: '1px solid #d6d6d6',
+      borderRadius: '6px',
+      font: '13px sans-serif',
+      textAlign: 'right',
+    },
+    { type: 'number', min: '1', max: '600', value: '30', id: 'boj-timer-minutes', title: 'Minutes' },
+  );
   const unit = el('span', { color: '#777', margin: '0 2px' }, { textContent: 'min' });
   const startButton = small('Start', 'Start the timer', () => start(Number(minutes.value)), 'boj-timer-start');
   Object.assign(startButton.style, { background: BLUE, borderColor: BLUE, color: '#fff' });
@@ -52,19 +85,49 @@ BOJ.timer = (() => {
 
   // Running (or paused, or over).
   const time = el('span', { font: '600 14px/1 Menlo, Consolas, monospace', color: '#333' }, { id: 'boj-timer-time' });
-  const track = el('div', { width: '100%', height: '3px', borderRadius: '2px', background: '#e6e6e6', overflow: 'hidden' });
-  const bar = el('div', { height: '100%', width: '0', background: BLUE, transition: 'width .5s linear' }, { id: 'boj-timer-bar' });
+  const track = el('div', {
+    width: '100%',
+    height: '3px',
+    borderRadius: '2px',
+    background: '#e6e6e6',
+    overflow: 'hidden',
+  });
+  const bar = el(
+    'div',
+    { height: '100%', width: '0', background: BLUE, transition: 'width .5s linear' },
+    { id: 'boj-timer-bar' },
+  );
   track.append(bar);
-  const clockBox = el('div', { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '3px', minWidth: '58px', margin: '0 4px' });
+  const clockBox = el('div', {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: '3px',
+    minWidth: '58px',
+    margin: '0 4px',
+  });
   clockBox.append(time, track);
   const pauseButton = small('❚❚', 'Pause', () => set({ total: timer.total, left: left() }), 'boj-timer-pause');
-  const resumeButton = small('▶', 'Resume', () => set({ total: timer.total, end: Date.now() + timer.left }), 'boj-timer-resume');
-  const addButton = small('+5', 'Add 5 minutes', () => {
-    warned = false;
-    const extra = 5 * 60000;
-    set(timer.end ? { total: timer.total + extra, end: Math.max(timer.end, Date.now()) + extra }
-      : { total: timer.total + extra, left: timer.left + extra });
-  }, 'boj-timer-add');
+  const resumeButton = small(
+    '▶',
+    'Resume',
+    () => set({ total: timer.total, end: Date.now() + timer.left }),
+    'boj-timer-resume',
+  );
+  const addButton = small(
+    '+5',
+    'Add 5 minutes',
+    () => {
+      warned = false;
+      const extra = 5 * 60000;
+      set(
+        timer.end
+          ? { total: timer.total + extra, end: Math.max(timer.end, Date.now()) + extra }
+          : { total: timer.total + extra, left: timer.left + extra },
+      );
+    },
+    'boj-timer-add',
+  );
   const restartButton = small('↺', 'Start again', () => start(timer.total / 60000), 'boj-timer-restart');
   const stopButton = small('■', 'Stop the timer', () => set(null), 'boj-timer-stop');
   stopButton.style.color = RED;
@@ -84,7 +147,9 @@ BOJ.timer = (() => {
     const ss = String(s % 60).padStart(2, '0');
     return `${ms < 0 ? '-' : ''}${h ? `${h}:` : ''}${mm}:${ss}`;
   };
-  const show = (node, on) => { node.style.display = on ? 'flex' : 'none'; };
+  const show = (node, on) => {
+    node.style.display = on ? 'flex' : 'none';
+  };
 
   function render() {
     show(idle, !timer);
@@ -101,8 +166,10 @@ BOJ.timer = (() => {
     icon.style.color = color;
     bar.style.width = `${Math.min(100, (1 - Math.max(0, share)) * 100)}%`;
     bar.style.background = color || BLUE;
-    time.title = ms <= 0 ? `Time is up (${timer.total / 60000} min)`
-      : `${clock(ms)} left of ${timer.total / 60000} min${timer.end ? '' : ' (paused)'}`;
+    time.title =
+      ms <= 0
+        ? `Time is up (${timer.total / 60000} min)`
+        : `${clock(ms)} left of ${timer.total / 60000} min${timer.end ? '' : ' (paused)'}`;
     show(pauseButton, !!timer.end && ms > 0);
     show(resumeButton, !timer.end);
     if (ms <= 0 && timer.end && !warned) {
@@ -110,7 +177,9 @@ BOJ.timer = (() => {
       BOJ.toast(`Time's up: ${timer.total / 60000} min`, [['Stop timer', () => set(null)], ['Close']], 60000);
     }
   }
-  setInterval(() => { if (timer?.end) render(); }, 1000);
+  setInterval(() => {
+    if (timer?.end) render();
+  }, 1000);
 
   function set(next) {
     timer = next;

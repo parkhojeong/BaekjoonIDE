@@ -5,14 +5,21 @@ BOJ.exampleRun = (() => {
   const { show, text, errorBox, heading, chips } = BOJ.resultBox;
 
   // BOJ ignores trailing spaces on each line and trailing blank lines.
-  const normalize = (s) => s.replace(/\r/g, '').split('\n').map((l) => l.trimEnd()).join('\n').replace(/\n+$/, '');
+  const normalize = (s) =>
+    s
+      .replace(/\r/g, '')
+      .split('\n')
+      .map((l) => l.trimEnd())
+      .join('\n')
+      .replace(/\n+$/, '');
 
   const failed = (r) => !!(r.timeout || r.error || r.exitCode);
 
   // r: one run's result; expected: the expected output, or null to just run and show.
   // -> { good, title (the verdict as a heading), text (details for this case) }
   function judge(r, expected) {
-    if (r.timeout) return { good: false, title: 'Time Limit Exceeded', text: `Time limit exceeded (${r.timeoutMs / 1000}s)` };
+    if (r.timeout)
+      return { good: false, title: 'Time Limit Exceeded', text: `Time limit exceeded (${r.timeoutMs / 1000}s)` };
     if (r.error) {
       const at = r.where?.find((f) => f.line);
       return { good: false, title: 'Runtime Error', text: r.error + (at ? ` · line ${at.line}` : '') };
@@ -40,7 +47,8 @@ BOJ.exampleRun = (() => {
     const mine = (await BOJ.customTests.load()).map((t, i) => ({ ...t, name: `Case ${samples.length + i + 1}` }));
     const cases = [
       ...samples.map((s, i) => ({ ...s, name: `Case ${i + 1}` })),
-      ...BOJ.customTests.filled(mine)
+      ...BOJ.customTests
+        .filled(mine)
         .map((t) => ({ input: t.input, output: t.output.trim() ? t.output : null, name: t.name })),
     ];
     return { cases, problemError };
@@ -48,12 +56,18 @@ BOJ.exampleRun = (() => {
 
   // An icon only (its label shows "Running…" while it runs).
   const run = BOJ.editorFrame.addButton('', {
-    icon: BOJ.dom.ICONS.run, title: 'Run the examples', shortcut: { key: "'", code: 'Quote' }, side: 'action', order: 1,
+    icon: BOJ.dom.ICONS.run,
+    title: 'Run the examples',
+    shortcut: { key: "'", code: 'Quote' },
+    side: 'action',
+    order: 1,
   });
   run.id = 'boj-run';
   BOJ.codeJob.attach(run, 'Running…', async (lang, code, secs, request) => {
     const { cases: samples, problemError } = await collectCases();
-    const problemNote = problemError ? [text(`Could not load the problem's examples, so only your own were run: ${problemError}`, '#b26a00')] : [];
+    const problemNote = problemError
+      ? [text(`Could not load the problem's examples, so only your own were run: ${problemError}`, '#b26a00')]
+      : [];
     if (samples.length === 0) {
       show([...problemNote, text('There are no examples to run. Add your own in the Testcase tab.', '#b26a00')]);
       return;
@@ -61,7 +75,8 @@ BOJ.exampleRun = (() => {
     const res = await request('run-samples', { inputs: samples.map((s) => s.input) });
     BOJ.diagnostics.mark(res.output);
     // Keep a draft snapshot of every run (drafts.js), labeled with its result.
-    const snapshot = (note) => document.dispatchEvent(new CustomEvent('boj-panel-snapshot', { detail: { code, note } }));
+    const snapshot = (note) =>
+      document.dispatchEvent(new CustomEvent('boj-panel-snapshot', { detail: { code, note } }));
     if (!res.ok) {
       const failure = lang.runtime === 'python' ? 'Syntax Error' : 'Compile Error';
       snapshot(failure);
@@ -90,7 +105,11 @@ BOJ.exampleRun = (() => {
       label: samples[i].name,
       status: !verdicts[i].good ? 'bad' : samples[i].output == null ? 'ran' : 'good',
     }));
-    const pick = (i) => holder.replaceChildren(chips(items, i, pick), BOJ.runReport.caseBox(samples[i], res.results[i], verdicts[i], lang.file));
+    const pick = (i) =>
+      holder.replaceChildren(
+        chips(items, i, pick),
+        BOJ.runReport.caseBox(samples[i], res.results[i], verdicts[i], lang.file),
+      );
     pick(Math.max(0, firstBad));
     const warnings = res.output?.trim() ? BOJ.diagnostics.render(res.output.trimEnd()) : [];
     show([heading(title, all ? '#2e9e4f' : '#d93025', details), ...problemNote, holder, ...warnings]);

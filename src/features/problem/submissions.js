@@ -12,14 +12,18 @@ BOJ.submissions = (() => {
   const PENDING = /기다리는 중|준비 중|채점 중|컴파일 중|Waiting|Preparing|Judging|Compiling/i;
   // The verdict's colour, from BOJ's class on it (BOJ's own colours).
   const COLORS = [
-    [/result-ac\b/, '#009874'], [/result-(pac|partial)/, '#efc050'],
-    [/result-(wait|rejudge|compile|judging)/, '#e67e22'], [/result-ce\b/, '#0f4c81'],
-    [/result-(del|nojudge|no-judge)/, '#777'], [/result-/, '#dd4124'],
+    [/result-ac\b/, '#009874'],
+    [/result-(pac|partial)/, '#efc050'],
+    [/result-(wait|rejudge|compile|judging)/, '#e67e22'],
+    [/result-ce\b/, '#0f4c81'],
+    [/result-(del|nojudge|no-judge)/, '#777'],
+    [/result-/, '#dd4124'],
   ];
   // What a runtime error's kind means, by kind as BOJ writes it.
   const RUNTIME_ERRORS = {
     // C / C++
-    Segfault: 'Segmentation fault: memory that is not yours (an index past the end, a null or freed pointer, or a recursion too deep)',
+    Segfault:
+      'Segmentation fault: memory that is not yours (an index past the end, a null or freed pointer, or a recursion too deep)',
     OutOfBounds: 'An index outside an array or container (std::vector::at, std::string::at, …)',
     DivisionByZero: 'Division (or %) by zero',
     FloatingPointException: 'Floating point exception: usually integer division (or %) by zero',
@@ -41,7 +45,8 @@ BOJ.submissions = (() => {
     AccessNullPointer: 'A null pointer was used',
     StackOverflow: 'Stack overflow: recursion too deep',
     // Python
-    ValueError: 'ValueError: a value of the right type but wrong content, e.g. int() of text that is not a number, or unpacking the wrong count',
+    ValueError:
+      'ValueError: a value of the right type but wrong content, e.g. int() of text that is not a number, or unpacking the wrong count',
     IndexError: 'IndexError: an index outside a list or string',
     KeyError: 'KeyError: a key that is not in the dict',
     TypeError: 'TypeError: an operation on the wrong type, e.g. str + int or calling None',
@@ -114,7 +119,7 @@ BOJ.submissions = (() => {
         id: text(cells[0]),
         result: text(result),
         // a runtime error's explanation; the percent judged while it is being judged
-        explain: errorKind ? RUNTIME_ERRORS[errorKind] ?? '' : '',
+        explain: errorKind ? (RUNTIME_ERRORS[errorKind] ?? '') : '',
         percent: Number(/(\d+)\s*%/.exec(text(result))?.[1] ?? NaN),
         accepted: /result-ac\b/.test(cls),
         color: style || COLORS.find(([re]) => re.test(cls))?.[1] || '#333',
@@ -142,41 +147,73 @@ BOJ.submissions = (() => {
       if (!r.pending && !r.accepted && seen[r.id] !== undefined) r.lastPercent = seen[r.id];
     }
     if (changed) {
-      const ids = Object.keys(seen).sort((a, b) => b - a).slice(0, 100);
+      const ids = Object.keys(seen)
+        .sort((a, b) => b - a)
+        .slice(0, 100);
       chrome.storage.local.set({ [PERCENT_KEY]: Object.fromEntries(ids.map((k) => [k, seen[k]])) });
     }
   }
 
-  const link = (textContent, href) => el('a', { color: '#0076c0' }, { textContent, href, target: '_blank', rel: 'noopener' });
+  const link = (textContent, href) =>
+    el('a', { color: '#0076c0' }, { textContent, href, target: '_blank', rel: 'noopener' });
 
   function table(rows) {
     const t = el('table', { width: '100%', borderCollapse: 'collapse', font: '13px sans-serif' });
     const cell = (tag, content, style) => {
-      const c = el(tag, { padding: '7px 8px', textAlign: 'left', borderBottom: '1px solid #eee', whiteSpace: 'nowrap', ...style });
+      const c = el(tag, {
+        padding: '7px 8px',
+        textAlign: 'left',
+        borderBottom: '1px solid #eee',
+        whiteSpace: 'nowrap',
+        ...style,
+      });
       c.append(content);
       return c;
     };
     const head = el('tr');
-    for (const h of ['#', 'Result', 'Memory', 'Time', 'Language', 'Submitted']) head.append(cell('th', h, { color: '#777', fontWeight: 'normal' }));
+    for (const h of ['#', 'Result', 'Memory', 'Time', 'Language', 'Submitted'])
+      head.append(cell('th', h, { color: '#777', fontWeight: 'normal' }));
     t.append(head);
     for (const r of rows) {
       const tr = el('tr');
       const result = el('span', { color: r.color, fontWeight: '600', whiteSpace: 'normal' }, { textContent: r.result });
       const resultCell = cell('td', result, { whiteSpace: 'normal' });
       if (r.lastPercent !== undefined) {
-        resultCell.append(' ', el('span', { color: '#dd4124', fontSize: '12px' }, {
-          textContent: `(${r.lastPercent}%)`, title: 'How far judging had got before it failed', className: 'boj-last-percent',
-        }));
+        resultCell.append(
+          ' ',
+          el(
+            'span',
+            { color: '#dd4124', fontSize: '12px' },
+            {
+              textContent: `(${r.lastPercent}%)`,
+              title: 'How far judging had got before it failed',
+              className: 'boj-last-percent',
+            },
+          ),
+        );
       }
       for (const href of r.links) resultCell.append(' ', link('↗', href));
       if (r.explain) {
-        resultCell.append(el('div', { color: '#777', fontSize: '12px', fontWeight: 'normal', marginTop: '2px', maxWidth: '360px' }, {
-          textContent: r.explain, className: 'boj-rte-explain',
-        }));
+        resultCell.append(
+          el(
+            'div',
+            { color: '#777', fontSize: '12px', fontWeight: 'normal', marginTop: '2px', maxWidth: '360px' },
+            {
+              textContent: r.explain,
+              className: 'boj-rte-explain',
+            },
+          ),
+        );
       }
       const unit = (v, u) => (/^\d+$/.test(v) ? `${v} ${u}` : v);
-      tr.append(cell('td', r.id ? link(r.id, `/source/${r.id}`) : ''), resultCell,
-        cell('td', unit(r.memory, 'KB')), cell('td', unit(r.time, 'ms')), cell('td', r.language, { whiteSpace: 'normal' }), cell('td', r.at, { color: '#777' }));
+      tr.append(
+        cell('td', r.id ? link(r.id, `/source/${r.id}`) : ''),
+        resultCell,
+        cell('td', unit(r.memory, 'KB')),
+        cell('td', unit(r.time, 'ms')),
+        cell('td', r.language, { whiteSpace: 'normal' }),
+        cell('td', r.at, { color: '#777' }),
+      );
       t.append(tr);
     }
     return t;
@@ -187,11 +224,21 @@ BOJ.submissions = (() => {
   function mount(container, id, onLoad) {
     let timer = 0;
     let until = 0;
-    const header = el('div', { display: 'flex', alignItems: 'center', gap: '10px', margin: '4px 0 10px', font: '13px sans-serif', color: '#777' });
+    const header = el('div', {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
+      margin: '4px 0 10px',
+      font: '13px sans-serif',
+      color: '#777',
+    });
     const body = el('div', null, { textContent: 'Loading…' });
     container.replaceChildren(header, body);
-    const refreshButton = el('button', { border: 'none', background: 'none', color: '#999', cursor: 'pointer', fontSize: '14px' },
-      { textContent: '↻', title: 'Read again', onclick: () => refresh() });
+    const refreshButton = el(
+      'button',
+      { border: 'none', background: 'none', color: '#999', cursor: 'pointer', fontSize: '14px' },
+      { textContent: '↻', title: 'Read again', onclick: () => refresh() },
+    );
     const note = el('span');
     header.append(note, refreshButton, el('span', { flex: '1' }), link('Open 채점 현황', statusUrl(id)));
 
@@ -201,8 +248,13 @@ BOJ.submissions = (() => {
       try {
         rows = await load(id);
         await rememberPercent(rows);
-        body.replaceChildren(rows.length ? table(rows)
-          : user() ? 'No submissions to this problem yet.' : 'Sign in to BOJ to see your submissions.');
+        body.replaceChildren(
+          rows.length
+            ? table(rows)
+            : user()
+              ? 'No submissions to this problem yet.'
+              : 'Sign in to BOJ to see your submissions.',
+        );
         note.textContent = `Updated ${new Date().toLocaleTimeString()}`;
       } catch (e) {
         body.replaceChildren(`Could not read the status page: ${e.message}`);

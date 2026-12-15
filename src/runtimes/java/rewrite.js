@@ -13,12 +13,20 @@ function closingParen(src, open) {
   for (let i = open; i < src.length; i++) {
     const c = src[i];
     if (c === '"' || c === "'") {
-      if (c === '"' && src.startsWith('"""', i)) { i = src.indexOf('"""', i + 3); if (i < 0) return -1; i += 2; continue; }
+      if (c === '"' && src.startsWith('"""', i)) {
+        i = src.indexOf('"""', i + 3);
+        if (i < 0) return -1;
+        i += 2;
+        continue;
+      }
       for (i++; i < src.length && src[i] !== c; i++) if (src[i] === '\\') i++;
     } else if (c === '/' && src[i + 1] === '/') {
-      i = src.indexOf('\n', i); if (i < 0) return -1;
+      i = src.indexOf('\n', i);
+      if (i < 0) return -1;
     } else if (c === '/' && src[i + 1] === '*') {
-      i = src.indexOf('*/', i + 2); if (i < 0) return -1; i++;
+      i = src.indexOf('*/', i + 2);
+      if (i < 0) return -1;
+      i++;
     } else if (c === '(') depth++;
     else if (c === ')' && --depth === 0) return i + 1;
   }

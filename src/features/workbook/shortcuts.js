@@ -9,9 +9,13 @@ BOJ.workbook.shortcuts = (() => {
   function current() {
     if (!/\/workbook\/view\/\d+/.test(location.pathname)) return null;
     const heading = document.querySelector('.page-header h1');
-    const title = (heading?.querySelector('span')?.textContent || heading?.textContent || '').trim()
-      || document.title.replace(/^[^:]*:\s*/, '').replace(/\s*\([^()]*\)\s*$/, '').trim()
-      || location.pathname;
+    const title =
+      (heading?.querySelector('span')?.textContent || heading?.textContent || '').trim() ||
+      document.title
+        .replace(/^[^:]*:\s*/, '')
+        .replace(/\s*\([^()]*\)\s*$/, '')
+        .trim() ||
+      location.pathname;
     return { href: location.pathname, title };
   }
 
@@ -19,10 +23,13 @@ BOJ.workbook.shortcuts = (() => {
     current,
     // Oldest first.
     list: async () => Object.values(await all()).sort((a, b) => a.addedAt - b.addedAt),
-    has: async (href) => href in await all(),
+    has: async (href) => href in (await all()),
     async add({ href, title }) {
       const shortcuts = await all();
-      await set('shortcuts', { ...shortcuts, [href]: { href, title, addedAt: shortcuts[href]?.addedAt ?? Date.now() } });
+      await set('shortcuts', {
+        ...shortcuts,
+        [href]: { href, title, addedAt: shortcuts[href]?.addedAt ?? Date.now() },
+      });
     },
     async remove(href) {
       const shortcuts = await all();

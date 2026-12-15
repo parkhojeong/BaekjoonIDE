@@ -53,7 +53,11 @@ async function run(msg) {
   const where = stackMapper(new Uint8Array(compiled.wasm), msg.cxx ? 'main.cpp' : 'main.c');
   for (const r of results) {
     if (r.stack) {
-      try { r.where = where(r.stack); } catch { /* no line info */ }
+      try {
+        r.where = where(r.stack);
+      } catch {
+        /* no line info */
+      }
     }
     delete r.stack;
   }

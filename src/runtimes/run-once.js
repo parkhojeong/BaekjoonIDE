@@ -33,7 +33,8 @@ export function runOnce(workerFile, payload, { waitForStart = false } = {}) {
       runner.terminate();
       resolve(result);
     };
-    const limit = () => setTimeout(() => stop({ timeout: true, timeoutMs: RUN_TIMEOUT_MS, ...partial }), RUN_TIMEOUT_MS);
+    const limit = () =>
+      setTimeout(() => stop({ timeout: true, timeoutMs: RUN_TIMEOUT_MS, ...partial }), RUN_TIMEOUT_MS);
     let timer = waitForStart
       ? setTimeout(() => stop({ error: 'The runtime did not load (timed out)' }), LOAD_TIMEOUT_MS)
       : limit();

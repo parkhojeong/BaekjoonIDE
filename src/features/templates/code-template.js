@@ -5,7 +5,9 @@ BOJ.codeTemplate = (() => {
   let templates = { ...BOJ.templates.DEFAULTS };
 
   // Read the user's templates (again, to pick up edits made in the settings meanwhile).
-  const load = async () => { templates = await BOJ.templates.load(); };
+  const load = async () => {
+    templates = await BOJ.templates.load();
+  };
 
   // The template for the selected language, or null when it has none.
   const forLanguage = () => {
@@ -27,14 +29,20 @@ BOJ.codeTemplate = (() => {
 
   const button = BOJ.editorFrame.addButton('', {
     icon: BOJ.dom.ICONS.template,
-    title: 'Template: replace the code with the selected language\'s template (can be undone · edit templates in the extension settings)',
-    side: 'right', order: 1,
+    title:
+      "Template: replace the code with the selected language's template (can be undone · edit templates in the extension settings)",
+    side: 'right',
+    order: 1,
   });
   button.onclick = async () => {
     await load();
     const template = forLanguage();
     if (!template?.trim()) {
-      BOJ.toast('Pick C, C++, Java or Python to insert a template (an empty template is not inserted)', [['Close']], NOTICE_MS);
+      BOJ.toast(
+        'Pick C, C++, Java or Python to insert a template (an empty template is not inserted)',
+        [['Close']],
+        NOTICE_MS,
+      );
       return;
     }
     const before = await BOJ.page.getSource();

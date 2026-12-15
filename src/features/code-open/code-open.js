@@ -13,13 +13,26 @@
     if (!radios.length || !language) return false;
 
     const labelOf = (radio) => (radio.closest('label')?.textContent ?? radio.value).trim();
-    const select = el('select', {
-      height: '34px', padding: '0 6px', border: '1px solid #ccc', borderRadius: '4px',
-      background: '#fff', color: '#333', font: '14px sans-serif', flexShrink: '0', cursor: 'pointer',
-    }, { id: 'boj-code-open', title: '소스 코드 공개' });
+    const select = el(
+      'select',
+      {
+        height: '34px',
+        padding: '0 6px',
+        border: '1px solid #ccc',
+        borderRadius: '4px',
+        background: '#fff',
+        color: '#333',
+        font: '14px sans-serif',
+        flexShrink: '0',
+        cursor: 'pointer',
+      },
+      { id: 'boj-code-open', title: '소스 코드 공개' },
+    );
     for (const radio of radios) select.append(el('option', null, { value: radio.value, textContent: labelOf(radio) }));
 
-    const sync = () => { select.value = radios.find((r) => r.checked)?.value ?? radios[0].value; };
+    const sync = () => {
+      select.value = radios.find((r) => r.checked)?.value ?? radios[0].value;
+    };
     sync();
     select.onchange = () => {
       const radio = radios.find((r) => r.value === select.value);
@@ -38,7 +51,8 @@
     // BOJ's own row: its form-group, or else just the radios' own boxes.
     const row = radios[0].closest('.form-group');
     if (row && !row.contains(language)) row.style.display = 'none';
-    else for (const radio of radios) (radio.closest('.radio') ?? radio.closest('label') ?? radio).style.display = 'none';
+    else
+      for (const radio of radios) (radio.closest('.radio') ?? radio.closest('label') ?? radio).style.display = 'none';
     return true;
   }
 
@@ -53,6 +67,12 @@
       attach();
     });
     watch.observe(document.body, { childList: true, subtree: true });
-    setTimeout(() => { if (!done) { done = true; watch.disconnect(); attach(); } }, 1500);
+    setTimeout(() => {
+      if (!done) {
+        done = true;
+        watch.disconnect();
+        attach();
+      }
+    }, 1500);
   }
 })();

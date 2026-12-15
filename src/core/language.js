@@ -5,8 +5,8 @@ BOJ.language = (() => {
   const PYTHON = /^(Python 3|PyPy3)/i;
   const JAVA = /^Java\b/i;
 
-  const selectedName = () => document.querySelector('select[name="language"], select#language')
-    ?.selectedOptions[0]?.textContent.trim() ?? '';
+  const selectedName = () =>
+    document.querySelector('select[name="language"], select#language')?.selectedOptions[0]?.textContent.trim() ?? '';
 
   // How to check and run the selected language in the browser, or null when it can't be:
   //   { runtime: 'clang', cxx, std, file, label }   C / C++ (runtimes/clang)
@@ -14,7 +14,14 @@ BOJ.language = (() => {
   //   { runtime: 'java', file, label }              Java (runtimes/java)
   function runtime() {
     const name = selectedName();
-    if (!name) return { runtime: 'clang', cxx: true, std: 'gnu++17', file: 'main.cpp', label: 'C++17 (default: the language selection could not be read)' };
+    if (!name)
+      return {
+        runtime: 'clang',
+        cxx: true,
+        std: 'gnu++17',
+        file: 'main.cpp',
+        label: 'C++17 (default: the language selection could not be read)',
+      };
     const cpp = name.match(CPP);
     if (cpp) return { runtime: 'clang', cxx: true, std: `gnu++${cpp[1] ?? '98'}`, file: 'main.cpp', label: name };
     const c = name.match(C);

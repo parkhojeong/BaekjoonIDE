@@ -27,7 +27,13 @@ function editorTools({ send, evaluate, until }, isMac) {
     // key('Enter'), key(' ', { ctrl: true }), key('.', { mod: true }) (mod: ⌘ on a Mac, Ctrl elsewhere)
     async key(name, { ctrl = false, mod = false } = {}) {
       for (const type of ['rawKeyDown', 'keyUp']) {
-        await send('Input.dispatchKeyEvent', { type, key: name, code: CODES[name] ?? name, windowsVirtualKeyCode: KEYS[name], modifiers: ctrl || (mod && !isMac) ? 2 : mod ? 4 : 0 });
+        await send('Input.dispatchKeyEvent', {
+          type,
+          key: name,
+          code: CODES[name] ?? name,
+          windowsVirtualKeyCode: KEYS[name],
+          modifiers: ctrl || (mod && !isMac) ? 2 : mod ? 4 : 0,
+        });
       }
       await sleep(50);
     },
@@ -45,18 +51,21 @@ function editorTools({ send, evaluate, until }, isMac) {
   };
 }
 
-export default () => EDITOR.map((test) => ({
-  name: `editor/${test.name}`,
-  async run(ctx) {
-    await ctx.openSubmit(999, { reuse: true });
-    const tools = editorTools(ctx, await ctx.evaluate(`/Mac|iPhone|iPad/.test(navigator.platform)`));
-    let problem = null;
-    try {
-      await tools.language('C++17');
-      await test.run(tools, (ok, message) => { if (!ok) problem ??= message; });
-    } catch (e) {
-      problem = `(test error) ${e.message}`;
-    }
-    if (problem) throw new Error(problem);
-  },
-}));
+export default () =>
+  EDITOR.map((test) => ({
+    name: `editor/${test.name}`,
+    async run(ctx) {
+      await ctx.openSubmit(999, { reuse: true });
+      const tools = editorTools(ctx, await ctx.evaluate(`/Mac|iPhone|iPad/.test(navigator.platform)`));
+      let problem = null;
+      try {
+        await tools.language('C++17');
+        await test.run(tools, (ok, message) => {
+          if (!ok) problem ??= message;
+        });
+      } catch (e) {
+        problem = `(test error) ${e.message}`;
+      }
+      if (problem) throw new Error(problem);
+    },
+  }));

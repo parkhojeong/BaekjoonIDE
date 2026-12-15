@@ -24,19 +24,30 @@ BOJ.problemLanguage = (() => {
     const bar = el('div', { display: 'flex', gap: '6px', margin: '0 0 12px' });
     const nameOf = (lang) => NAMES[lang.problem_lang_tcode] ?? lang.problem_lang_tcode ?? `lang ${lang.problem_lang}`;
     // 📌 marks the remembered language, the one other problems open in.
-    const markRemembered = (tcode) => buttons.forEach((b, i) => {
-      const remembered = langs[i].problem_lang_tcode === tcode;
-      b.textContent = `${remembered ? '📌 ' : ''}${nameOf(langs[i])}`;
-      b.title = remembered ? 'Remembered language: other problems open in it too' : 'Click to read in this language and remember it';
-    });
-    const highlight = (index) => buttons.forEach((b, i) => {
-      b.style.background = i === index ? '#0076c0' : '#fff';
-      b.style.color = i === index ? '#fff' : '#333';
-    });
+    const markRemembered = (tcode) =>
+      buttons.forEach((b, i) => {
+        const remembered = langs[i].problem_lang_tcode === tcode;
+        b.textContent = `${remembered ? '📌 ' : ''}${nameOf(langs[i])}`;
+        b.title = remembered
+          ? 'Remembered language: other problems open in it too'
+          : 'Click to read in this language and remember it';
+      });
+    const highlight = (index) =>
+      buttons.forEach((b, i) => {
+        b.style.background = i === index ? '#0076c0' : '#fff';
+        b.style.color = i === index ? '#fff' : '#333';
+      });
     const buttons = langs.map((lang) => {
-      const b = el('button', {
-        padding: '4px 10px', border: '1px solid #999', borderRadius: '4px', cursor: 'pointer',
-      }, { textContent: nameOf(lang) });
+      const b = el(
+        'button',
+        {
+          padding: '4px 10px',
+          border: '1px solid #999',
+          borderRadius: '4px',
+          cursor: 'pointer',
+        },
+        { textContent: nameOf(lang) },
+      );
       b.onclick = () => {
         select(lang);
         // Remember the choice for every problem (e.g. always prefer the English original).

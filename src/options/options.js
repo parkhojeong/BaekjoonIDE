@@ -3,7 +3,9 @@
 // Each switch is a checkbox whose id is its chrome.storage.sync key.
 for (const [key, initial] of Object.entries({ dark: false })) {
   const box = document.getElementById(key);
-  chrome.storage.sync.get({ [key]: initial }, (stored) => { box.checked = stored[key]; });
+  chrome.storage.sync.get({ [key]: initial }, (stored) => {
+    box.checked = stored[key];
+  });
   box.addEventListener('change', () => chrome.storage.sync.set({ [key]: box.checked }));
 }
 
@@ -21,7 +23,9 @@ for (const [key, initial] of Object.entries({ dark: false })) {
         const { templates: stored = {} } = await chrome.storage.sync.get('templates');
         await chrome.storage.sync.set({ templates: { ...stored, [kind]: area.value } });
         saved.textContent = 'Saved';
-        setTimeout(() => { saved.textContent = ''; }, 1500);
+        setTimeout(() => {
+          saved.textContent = '';
+        }, 1500);
       }, 400);
     };
     area.addEventListener('input', save);
