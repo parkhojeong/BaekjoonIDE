@@ -3,9 +3,11 @@
 // stored yet, or on ↻ (force). Each entry keeps `at`, when it was fetched.
 BOJ.workbook.sources = (() => {
   const { get, set, fetchDoc } = BOJ.workbook;
-  const cached = (entry, force, fetch) => (!force && entry ? entry : fetch());
+  // An empty list stored by an older version is asked for again too.
+  const cached = (entry, force, fetch) => (!force && entry?.workbooks?.length ? entry : fetch());
 
-  // A group's workbooks (/group/workbook/<gid>): { at, workbooks: [{ href, title }], groupName }.
+  // A group's workbooks (/group/workbook/<gid>): { at, workbooks: [{ href, title }], groupName,
+  // page } (page: what BOJ sent, to tell why a list came out empty).
   async function groupWorkbooks(gid, force = false) {
     const cache = await get('groupCache', {});
     return cached(cache[gid], force, async () => {
@@ -24,8 +26,10 @@ BOJ.workbook.sources = (() => {
         workbooks.push({ href, title });
       }
       const groupName = doc.querySelector('.page-header h1, .page-header h3')?.textContent.trim();
-      const entry = { at: Date.now(), workbooks, groupName };
-      await set('groupCache', { ...(await get('groupCache', {})), [gid]: entry });
+      const page = `${new URL(res.url).pathname} · "${doc.title.trim()}" · ${doc.querySelectorAll('a').length} links`;
+      const entry = { at: Date.now(), workbooks, groupName, page };
+      // An empty list is not kept: the next opening asks BOJ again.
+      if (workbooks.length) await set('groupCache', { ...(await get('groupCache', {})), [gid]: entry });
       return entry;
     });
   }

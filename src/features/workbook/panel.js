@@ -37,7 +37,7 @@
     const age = el('span', { color: '#aaa', fontSize: '11px', fontWeight: 'normal', whiteSpace: 'nowrap' });
     const load = (forceLoad) => {
       sec.content.replaceChildren(note('Loading…'));
-      sources.groupWorkbooks(g.gid, forceLoad).then(({ workbooks, groupName, at }) => {
+      sources.groupWorkbooks(g.gid, forceLoad).then(({ workbooks, groupName, at, page }) => {
         age.textContent = ago(at);
         age.title = `List loaded ${ago(at)} · ↻ reloads it`;
         if (groupName && groupName !== g.name) {
@@ -46,7 +46,8 @@
         }
         sec.content.replaceChildren(...(workbooks.length
           ? workbooks.map((w) => linkRow(w.href, w.title))
-          : [note('No workbooks, or you cannot see them (are you a member of the group?)')]));
+          : [note('No workbooks, or you cannot see them (are you a member of the group?)'),
+            ...(page ? [note(`BOJ sent: ${page}`, '#999')] : [])]));
       }).catch((e) => {
         sec.content.replaceChildren(note(`Could not load: ${e.message}`, '#c62828'));
       });
