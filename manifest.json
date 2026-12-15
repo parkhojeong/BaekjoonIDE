@@ -89,7 +89,8 @@
         "src/features/templates/code-template.js",
         "src/features/drafts/drafts.js",
         "src/features/autocomplete/autocomplete.js",
-        "src/features/shortcuts/shortcuts-help.js"
+        "src/features/shortcuts/shortcuts-help.js",
+        "src/features/timer/timer.js"
       ]
     },
     {

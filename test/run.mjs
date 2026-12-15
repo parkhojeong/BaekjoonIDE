@@ -25,10 +25,11 @@ import workbook from './suites/workbook.mjs';
 import frame from './suites/frame.mjs';
 import submissions from './suites/submissions.mjs';
 import notes from './suites/notes.mjs';
+import timer from './suites/timer.mjs';
 import cleanup from './suites/cleanup.mjs';
 
 // In this order; cleanup last (it closes the windows).
-const SUITES = [examples, warm, completions, editor, workbook, frame, submissions, notes, cleanup];
+const SUITES = [examples, warm, completions, editor, workbook, frame, submissions, notes, timer, cleanup];
 
 const filter = process.argv[2] ?? '';
 const cases = readCases();
