@@ -95,9 +95,29 @@ export async function startBrowser({ extension, respond }) {
     return false;
   }
 
+  // The value of an expression in another target, e.g. an extension page in an iframe (its
+  // own process, so the page's evaluate cannot reach it): the first whose URL contains
+  // urlPart. Throws if there is none.
+  async function evaluateIn(urlPart, expression) {
+    const t = (await targets()).find((x) => x.url.includes(urlPart));
+    if (!t) throw new Error(`no target with ${urlPart} in its URL`);
+    const other = new WebSocket(t.webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => { other.onopen = resolve; other.onerror = reject; });
+    try {
+      const reply = new Promise((resolve) => { other.onmessage = ({ data }) => resolve(JSON.parse(data)); });
+      other.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
+      const r = await reply;
+      if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text);
+      return r.result?.result?.value;
+    } finally {
+      other.close();
+    }
+  }
+
   return {
     send,
     evaluate,
+    evaluateIn,
     until,
     targets,
     close,

@@ -42,6 +42,10 @@ src/
       panel.js                 the panel              + language-switch.js (Korean / English)
       submissions.js           its Submissions tab: my submissions, read from BOJ's status page
       mathjax.page.js          typesets formulas with the page's MathJax
+    notes/                   the problem panel's Notes tab, saved per problem
+      notes.js                 the tab: the sketch above a text box
+      sketch.html, sketch-frame.js  the sketch: Excalidraw in an extension page, in an iframe ("sketch:<problem id>")
+      notes-store.js           the text's storage ("notes:<problem id>")
     check-run/               Run   (uses problem for the examples)
       code-job.js              running a job with the editor's code
       diagnostics.js           compiler output, marks in the editor
@@ -98,6 +102,7 @@ test/
 licenses/                    third-party license texts (listed in THIRD_PARTY_NOTICES.md)
 icons/                       icons (icon.svg → scripts/render-icons.mjs → PNG)
 scripts/package.sh           builds the zip for the store
+scripts/build-excalidraw.sh  builds third_party/excalidraw/ from npm (Excalidraw + React)
 clang/, third_party/              third-party software
 ```
 

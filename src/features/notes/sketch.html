@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Nothing leaves the extension: fonts, chunks and workers come from its own files (Excalidraw
+     would otherwise fall back to a CDN for a font it cannot find). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:">
+<title>Sketch</title>
+<link rel="stylesheet" href="/third_party/excalidraw/excalidraw.css">
+<style>
+  html, body, #root { height: 100%; margin: 0; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="sketch-frame.js"></script>
+</body>
+</html>

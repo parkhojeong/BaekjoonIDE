@@ -1,5 +1,5 @@
 // Problem panel: shows the problem on the left side of the submit page, and in its other
-// tab my submissions to it (submissions.js).
+// tabs my submissions to it (submissions.js) and my notes on it (notes.js).
 //
 // BOJ sends X-Frame-Options: DENY, so an iframe stays blank. The problem page is fetched
 // instead, or taken from the copy stored when it was visited (problem.js), and its body
@@ -20,7 +20,7 @@
     borderRight: '1px solid #ccc', background: '#fff', zIndex: 99999,
   }, { id: 'boj-problem-panel' });
 
-  // Tabs: the problem, and my submissions to it. The row stays at the top while scrolling,
+  // Tabs: the problem, my submissions to it, my notes. The row stays at the top while scrolling,
   // clear of the toggle button.
   const tabRow = el('div', {
     position: 'sticky', top: '-16px', zIndex: 1, display: 'flex', gap: '2px',
@@ -28,24 +28,28 @@
   }, { id: 'boj-problem-tabs' });
   const problemView = el('div', null, { textContent: 'Loading the problem…' });
   const submissionsView = el('div', { display: 'none' }, { id: 'boj-submissions' });
+  const notesView = el('div', { display: 'none' }, { id: 'boj-notes' });
+  const notes = BOJ.notes.mount(notesView);
   const tabButtons = {};
   let submissions = null;
   function showTab(name) {
     problemView.style.display = name === 'problem' ? '' : 'none';
     submissionsView.style.display = name === 'submissions' ? '' : 'none';
+    notesView.style.display = name === 'notes' ? '' : 'none';
     for (const [key, b] of Object.entries(tabButtons)) {
       const on = key === name;
       Object.assign(b.style, { background: on ? 'rgba(0,118,192,.12)' : 'none', color: on ? '#0076c0' : '#555', fontWeight: on ? 'bold' : '' });
     }
     if (name === 'submissions') submissions?.refresh();
+    if (name === 'notes') notes.open();
   }
-  for (const [name, label] of [['problem', 'Problem'], ['submissions', 'Submissions']]) {
+  for (const [name, label] of [['problem', 'Problem'], ['submissions', 'Submissions'], ['notes', 'Notes']]) {
     tabButtons[name] = el('button', {
       padding: '4px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer', font: '13px sans-serif',
     }, { textContent: label, onclick: () => showTab(name) });
     tabRow.append(tabButtons[name]);
   }
-  panel.append(tabRow, problemView, submissionsView);
+  panel.append(tabRow, problemView, submissionsView, notesView);
   showTab('problem');
 
   const toggle = el('button', {

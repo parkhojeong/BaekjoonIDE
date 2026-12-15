@@ -75,6 +75,8 @@
         "src/features/problem/problem.js",
         "src/features/problem/language-switch.js",
         "src/features/problem/submissions.js",
+        "src/features/notes/notes-store.js",
+        "src/features/notes/notes.js",
         "src/features/problem/panel.js",
         "src/features/check-run/diagnostics.js",
         "src/features/check-run/code-job.js",
@@ -121,6 +123,12 @@
   "background": {
     "service_worker": "src/background/service-worker.js"
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["src/features/notes/sketch.html"],
+      "matches": ["https://www.acmicpc.net/*", "https://acmicpc.net/*"]
+    }
+  ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
