@@ -1,5 +1,5 @@
 // Problem timer: on the right of the row with Run and 제출, its controls laid out in the row.
-//  - not running: a stopwatch, minutes (typed, or picked from a list) and Start
+//  - not running: a stopwatch, minutes (typed; the last started with) and Start
 //  - running: the time left ("24:13") over a thin bar of the time used, then pause / resume,
 //    +5 min, restart and stop. Amber from half the time, red for the last tenth; when time is
 //    up a notice says so and the time keeps counting past it ("-01:23", red).
@@ -10,7 +10,6 @@
 BOJ.timer = (() => {
   const { el, ICONS } = BOJ.dom;
   const key = `timer:${BOJ.problem.id}`;
-  const PRESETS = [15, 30, 45, 60, 90, 120];
   const BLUE = '#0076c0';
   const AMBER = '#d98200';
   const RED = '#e5534b';
@@ -35,12 +34,9 @@ BOJ.timer = (() => {
 
   // Not running.
   const minutes = el('input', {
-    width: '52px', height: '28px', boxSizing: 'border-box', padding: '0 6px', border: '1px solid #d6d6d6',
+    width: '60px', height: '28px', boxSizing: 'border-box', padding: '0 4px 0 6px', border: '1px solid #d6d6d6',
     borderRadius: '6px', font: '13px sans-serif', textAlign: 'right',
   }, { type: 'number', min: '1', max: '600', value: '30', id: 'boj-timer-minutes', title: 'Minutes' });
-  const presets = el('datalist', null, { id: 'boj-timer-presets' });
-  for (const m of PRESETS) presets.append(el('option', null, { value: String(m) }));
-  minutes.setAttribute('list', presets.id);
   const unit = el('span', { color: '#777', margin: '0 2px' }, { textContent: 'min' });
   const startButton = small('Start', 'Start the timer', () => start(Number(minutes.value)), 'boj-timer-start');
   Object.assign(startButton.style, { background: BLUE, borderColor: BLUE, color: '#fff' });
@@ -52,7 +48,7 @@ BOJ.timer = (() => {
     if (e.key !== 'Escape') e.stopPropagation();
   });
   const idle = el('div', { display: 'flex', alignItems: 'center', gap: '4px' });
-  idle.append(minutes, presets, unit, startButton);
+  idle.append(minutes, unit, startButton);
 
   // Running (or paused, or over).
   const time = el('span', { font: '600 14px/1 Menlo, Consolas, monospace', color: '#333' }, { id: 'boj-timer-time' });

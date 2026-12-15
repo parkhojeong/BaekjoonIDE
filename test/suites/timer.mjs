@@ -24,6 +24,9 @@ export default () => [{
     })()`);
     if (row !== 'boj-editor-actions,true,true') throw new Error(`the timer must sit on the right of the row with Run and 제출: ${row}`);
 
+    await evaluate(`${$('boj-timer-minutes')}.value = '120'`);
+    await shot('timer-idle');
+
     // Start 2 minutes (typed in).
     await evaluate(`${$('boj-timer-minutes')}.value = '2'; ${$('boj-timer-start')}.click()`);
     if (!await until(`/^(2:00|1:5\\d)$/.test(${TIME})`, 2000)) throw new Error(`the time must count down from 2:00: "${await evaluate(TIME)}"`);
