@@ -1,8 +1,8 @@
-# Privacy Policy (bojx)
+# Privacy Policy (BaekjoonIDE)
 
 Last updated: 2026-12-14
 
-bojx is a Chrome extension that works only on Baekjoon Online Judge (acmicpc.net). **It does not send any user data to any server, including the developer's.**
+BaekjoonIDE is a Chrome extension that works only on Baekjoon Online Judge (acmicpc.net). **It does not send any user data to any server, including the developer's.**
 
 ## Data it stores
 

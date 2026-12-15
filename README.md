@@ -1,4 +1,4 @@
-# bojx
+# BaekjoonIDE
 
 백준 온라인 저지(acmicpc.net) 제출 페이지를 위한 크롬 확장입니다. 문제를 옆에 두고 코드를 작성하고, 제출 전에 예제를 돌려 볼 수 있습니다.
 
@@ -33,7 +33,7 @@
 
 ```
 node test/run.mjs            # 테스트 (헤드리스 Chromium, acmicpc.net에는 접속하지 않음)
-sh scripts/package.sh        # 스토어 패키지: dist/bojx-<버전>.zip
+sh scripts/package.sh        # 스토어 패키지: dist/baekjoonide-<버전>.zip
 ```
 
 - 코드 구조: [docs/structure.md](docs/structure.md)

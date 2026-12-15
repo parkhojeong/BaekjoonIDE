@@ -5,7 +5,7 @@ What to enter in the developer dashboard (https://chrome.google.com/webstore/dev
 ## Package
 
 ```
-sh scripts/package.sh        # dist/bojx-<version>.zip
+sh scripts/package.sh        # dist/baekjoonide-<version>.zip
 EXTENSION_DIR=<folder the zip was unpacked to> node test/run.mjs   # test the package as it is
 ```
 
@@ -13,7 +13,7 @@ Every new upload needs a higher `version` in `manifest.json`.
 
 ## Store listing
 
-- **Name**: bojx - Baekjoon Submit Helper (`name` in the manifest)
+- **Name**: BaekjoonIDE - Baekjoon Submit Helper (`name` in the manifest)
 - **Summary** (at most 132 characters, `description` in the manifest): Baekjoon (acmicpc.net) submit page: problem panel, run examples for C/C++/Python/Java, drafts, autocomplete.
 - **Category**: Developer Tools
 - **Language**: English
@@ -73,6 +73,6 @@ On the submit page of Baekjoon Online Judge (acmicpc.net), write code next to th
 ## Steps
 
 1. Register a developer account (a one-time fee; two-step verification is required).
-2. New item → upload `dist/bojx-<version>.zip`.
+2. New item → upload `dist/baekjoonide-<version>.zip`.
 3. Fill in the store listing and the privacy tab from this page, and upload the screenshot.
 4. Choose the visibility (public / unlisted) and submit for review.

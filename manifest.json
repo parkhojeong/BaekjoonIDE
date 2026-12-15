@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "bojx - Baekjoon Submit Helper",
+  "name": "BaekjoonIDE - Baekjoon Submit Helper",
   "version": "0.1",
   "description": "Baekjoon (acmicpc.net) submit page: problem panel, run examples for C/C++/Python/Java, drafts, autocomplete.",
   "icons": {
@@ -16,7 +16,7 @@
     "offscreen"
   ],
   "action": {
-    "default_title": "bojx settings",
+    "default_title": "BaekjoonIDE settings",
     "default_popup": "src/options/options.html",
     "default_icon": {
       "16": "icons/icon-16.png",
@@ -124,5 +124,5 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
-  "short_name": "bojx"
+  "short_name": "BaekjoonIDE"
 }

@@ -1,11 +1,11 @@
 #!/bin/sh
 # Builds the zip to upload to the Chrome Web Store: only what the extension runs
 # (no tests, docs or development files).
-#   sh scripts/package.sh   ->   dist/bojx-<version>.zip
+#   sh scripts/package.sh   ->   dist/baekjoonide-<version>.zip
 set -eu
 cd "$(dirname "$0")/.."
 version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' manifest.json | head -1)
-out="dist/bojx-$version.zip"
+out="dist/baekjoonide-$version.zip"
 mkdir -p dist
 rm -f "$out"
 zip -r -q -X "$out" manifest.json LICENSE NOTICE THIRD_PARTY_NOTICES.md licenses src third_party icons \
