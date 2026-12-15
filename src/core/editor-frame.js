@@ -2,7 +2,9 @@
 //  - above it, apart: Run (an icon), and BOJ's own submit button moved next to it
 //  - the editor as a card: a grey header (Auto on the left; Template, Drafts and the shortcut
 //    list as icons on the right), the editor, a grey status line
-//  - a status line below it: when the code was last saved, the cursor position
+//  - a status line below it: when the code was last saved, the cursor position. Dragging it
+//    sets the editor's height (kept for every problem in "editorHeight"); a double-click
+//    gives the page's own height back
 //  - below that, the bottom panel: its tab row (Examples, Result) is always there; the page
 //    under it opens with a tab and folds away again with ✕ or Esc
 // Until the editor shows up (and on a page where it never does) the bar sits in the corner
@@ -62,17 +64,64 @@ BOJ.editorFrame = (() => {
 
   const status = el('div', {
     display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '3px 10px',
-    color: '#777', font: '12px sans-serif',
+    color: '#777', font: '12px sans-serif', position: 'relative',
   }, { id: 'boj-editor-status' });
   const saved = el('span');
   const cursor = el('span');
-  status.append(saved, cursor);
+  // A grip in the middle shows the line can be dragged.
+  const grip = el('span', {
+    position: 'absolute', left: '50%', top: '50%', width: '28px', height: '4px', transform: 'translate(-50%, -50%)',
+    borderTop: '1px solid #bbb', borderBottom: '1px solid #bbb', pointerEvents: 'none',
+  });
+  status.append(saved, grip, cursor);
 
   let savedAt = null;
   const showSaved = () => { saved.textContent = savedAt ? `Saved · ${ago(savedAt)}` : ''; };
   setInterval(showSaved, 30000);
   const setSaved = (at) => { savedAt = at; showSaved(); };
   BOJ.page.onCursor(({ line, col }) => { cursor.textContent = `Ln ${line}, Col ${col}`; });
+
+  // ------------------------------------------------------------ editor height
+
+  const MIN_HEIGHT = 120;
+  const MAX_HEIGHT = 3000;
+  // CodeMirror measures itself again on a window resize event.
+  const setHeight = (editor, px) => {
+    editor.style.height = px ? `${px}px` : '';
+    dispatchEvent(new Event('resize'));
+  };
+  function resizable(editor) {
+    Object.assign(status.style, { cursor: 'row-resize', userSelect: 'none', touchAction: 'none' });
+    status.title = 'Drag to resize the editor · double-click to reset';
+    chrome.storage.local.get('editorHeight').then(({ editorHeight }) => {
+      if (editorHeight) setHeight(editor, editorHeight);
+    });
+    status.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      status.setPointerCapture(e.pointerId);
+      const startY = e.clientY;
+      const start = editor.getBoundingClientRect().height;
+      let height = start;
+      let frame = 0;
+      const move = (m) => {
+        height = Math.round(Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, start + m.clientY - startY)));
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => setHeight(editor, height));
+      };
+      status.addEventListener('pointermove', move);
+      status.addEventListener('pointerup', () => {
+        cancelAnimationFrame(frame);
+        setHeight(editor, height);
+        status.removeEventListener('pointermove', move);
+        if (height !== start) chrome.storage.local.set({ editorHeight: height });
+      }, { once: true });
+    });
+    status.ondblclick = () => {
+      setHeight(editor, null);
+      chrome.storage.local.remove('editorHeight');
+    };
+  }
 
   // ------------------------------------------------------------ bottom panel
 
@@ -176,6 +225,7 @@ BOJ.editorFrame = (() => {
     }
     editor.after(status);
     status.after(panel);
+    resizable(editor);
 
     // Every button of the extension is type="button" and marked data-boj-panel (dom.js).
     // Should one of them still submit BOJ's form, stop it: only BOJ's own submit button may
