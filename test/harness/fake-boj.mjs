@@ -54,13 +54,17 @@ const statusRow = (id, cls, color, verdict, memory, time) => `<tr id="solution-$
 
 // cases: readCases() (common.mjs).
 // -> { respond(url), requested (paths asked for), statusQueue (verdicts for the newest
-//    submission: each read of /status takes the next, the last one stays) }
+//    submission: each read of /status takes the next, the last one stays; see statusPage) }
 export function createFakeBoj(cases) {
   const requested = [];
   const statusQueue = [];
   function statusPage() {
     const newest = statusQueue.length > 1 ? statusQueue.shift() : statusQueue[0] ?? 'ac';
-    const row = newest === 'judging' ? statusRow(778, 'result-judging', '#e67e22', '채점 중 (50%)', '', '')
+    // 'judging' (50%), 'judging:<percent>', 'wa', 'rte:<kind>' or 'ac'
+    const [kind, arg] = newest.split(':');
+    const row = kind === 'judging' ? statusRow(778, 'result-judging', '#e67e22', `채점 중 (${arg ?? 50}%)`, '', '')
+      : kind === 'wa' ? statusRow(778, 'result-wa', '#dd4124', '틀렸습니다', '', '')
+      : kind === 'rte' ? statusRow(778, 'result-rte', '#5f4b8b', `<a href="/help/rte/${arg}">런타임 에러 (${arg})</a>`, '', '')
       : statusRow(778, 'result-ac', '#009874', '맞았습니다!!', '2020', '4');
     return `<!doctype html><html><head><meta charset="utf-8"></head><body><table id="status-table"><thead><tr><th>제출 번호</th></tr></thead><tbody>
 ${row}${statusRow(777, 'result-wa', '#dd4124', '틀렸습니다', '', '')}</tbody></table></body></html>`;

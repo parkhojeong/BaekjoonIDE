@@ -46,6 +46,7 @@ src/
       notes.js                 the tab: the sketch above a text box
       sketch.html, sketch-frame.js  the sketch: Excalidraw in an extension page, in an iframe ("sketch:<problem id>")
       notes-store.js           the text's storage ("notes:<problem id>")
+    timer/                   the timer in the editor card's header ("timer:<problem id>")
     check-run/               Run   (uses problem for the examples)
       code-job.js              running a job with the editor's code
       diagnostics.js           compiler output, marks in the editor

@@ -13,6 +13,8 @@ Everything is kept inside your browser, in the extension's storage.
 | Code you are writing (drafts) and a summary of example-run results | saving and restoring code per problem | this device (`chrome.storage.local`) |
 | Your own examples | running examples | this device |
 | Your notes on a problem (sketch and text) | the Notes tab | this device |
+| A problem's timer (its length and end) | the timer | this device |
+| How far judging got for your recent submissions (submission number and percent, the last 100) | the Submissions tab | this device |
 | The text of recently viewed problems (up to 100) | showing the problem on the submit page | this device |
 | Group names and numbers, the names of group workbooks, workbook shortcuts | the Workbooks window | this device |
 | Settings (dark mode, autocomplete on/off, code templates) | keeping your settings | Chrome's sync storage (`chrome.storage.sync`) |
