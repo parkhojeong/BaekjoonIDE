@@ -8,6 +8,8 @@ node test/run.mjs completion # only the completion candidates
 node test/run.mjs editor     # only the completion list in the editor
 node test/run.mjs warm       # a rerun must not load the runtime again
 node test/run.mjs workbook   # the Workbooks window
+node test/run.mjs frame      # around the editor: Run, the card, the bottom panel, the divider
+node test/run.mjs submissions # the Submissions tab of the problem panel
 node test/run.mjs cleanup    # closing every window lets go of the runtimes
 ```
 
@@ -20,6 +22,18 @@ To test a built package instead of the source folder, unpack the zip and point `
 ```
 EXTENSION_DIR=<folder the zip was unpacked to> node test/run.mjs
 ```
+
+`SHOT_DIR=<folder>` saves screenshots taken along the way (frame, submissions) to look at the layout.
+
+## Layout
+
+- `test/run.mjs`: picks the tests by name, runs them in order and counts what passed.
+- `test/harness/`: the browser (`browser.mjs`), the fake BOJ pages (`fake-boj.mjs`), working with the submit page (`page.mjs`: opening it, running code), paths and cases (`common.mjs`).
+- `test/suites/`: the tests, one file per area. Each exports `() => [{ name, run(ctx) }]`; `run` throws to fail, and its message is shown.
+
+## Adding a test
+
+Add it to the matching file in `test/suites/`, or make a new file there and add it to `SUITES` in `test/run.mjs` (the order there is the order they run in; `cleanup` stays last). A new fake BOJ page goes in `test/harness/fake-boj.mjs`.
 
 ## Adding a case
 

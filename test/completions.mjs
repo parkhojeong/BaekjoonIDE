@@ -1,4 +1,4 @@
-// Code completion cases for test/run.mjs. "|" marks the cursor.
+// Code completion cases, run by test/suites/completions.mjs. "|" marks the cursor.
 //   expect: names that must be offered (null: nothing may be offered at all)
 //   absent: names that must not be offered      first: the name that must come first
 const BITS = '#include <bits/stdc++.h>\nusing namespace std;\n';

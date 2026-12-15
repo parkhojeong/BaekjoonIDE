@@ -88,7 +88,9 @@ src/
   background/                service worker: forwards requests to the offscreen document
   options/                   settings popup (dark mode, templates)
 test/
-  run.mjs                    end-to-end tests (headless Chromium + fake BOJ pages)
+  run.mjs                    end-to-end tests: picks them by name, runs, counts
+  harness/                   headless Chromium, fake BOJ pages, submit-page helpers
+  suites/                    the tests, one file per area (examples, warm, editor, frame, …)
   cases/<name>/              examples (N.in, N.out) and solutions per kind of problem
   completions.mjs            completion cases (what must be offered where)
   editor.mjs                 typing into the editor: completion list, toggle

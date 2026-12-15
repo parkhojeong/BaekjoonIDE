@@ -1,6 +1,6 @@
-// Tests of the completion list in the editor, for test/run.mjs. Each test types into the
+// Tests of the completion list in the editor, run by test/suites/editor.mjs. Each test types into the
 // (real CodeMirror) editor of the fake submit page and checks what shows up.
-//   run(t, check): t = the tools from run.mjs (code, type, key, list, lastLine, toggle, ...),
+//   run(t, check): t = the tools from suites/editor.mjs (code, type, key, list, lastLine, toggle, ...),
 //   check(ok, message) records a failure.
 const START = '#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<int> vec;\n    ';
 const has = (list, ...names) => !!list && names.every((n) => list.names.includes(n));
