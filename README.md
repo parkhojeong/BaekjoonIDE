@@ -1,104 +1,41 @@
 # bojx
 
-백준 온라인 저지(acmicpc.net) 제출 페이지를 위한 크롬 확장입니다. 문제를 옆에 두고 코드를 작성하고, 제출하기 전에 예제를 돌려 보고 오류를 확인할 수 있습니다.
+백준 온라인 저지(acmicpc.net) 제출 페이지를 위한 크롬 확장입니다. 문제를 옆에 두고 코드를 작성하고, 제출 전에 예제를 돌려 볼 수 있습니다.
 
 ![문제 패널과 버튼 줄이 보이는 제출 페이지](docs/store/1-example-run.png)
 
 ## 설치
 
 1. 이 저장소를 내려받습니다(`git clone` 또는 ZIP).
-2. 크롬에서 `chrome://extensions`를 열고 오른쪽 위의 **개발자 모드**를 켭니다.
+2. 크롬에서 `chrome://extensions`를 열고 **개발자 모드**를 켭니다.
 3. **압축해제된 확장 프로그램을 로드합니다**를 눌러 이 폴더를 선택합니다.
-
-## 지원 언어
-
-C, C++, Python 3(및 PyPy3), Java
-
-- C / C++의 언어 표준은 제출 양식에서 고른 언어를 따릅니다(`C++17` → `gnu++17`, `C11` → `gnu11`).
-- Python 3와 PyPy3는 같은 실행 환경을 씁니다.
-- Java는 제출 양식에서 어떤 버전(Java 8 / 11 / 15 등)을 골라도 같은 컴파일러로 실행됩니다.
 
 ## 기능
 
-### 문제 보기
+- **문제 패널**: 제출 페이지 왼쪽에 문제를 한국어 / 영어로 보여 줍니다.
+- **Check syntax** (`⌘;`), **Run examples** (`⌘'`): 브라우저 안에서 문법을 검사하고 예제를 실행해 출력을 비교합니다.
+- **+ Example**: 직접 만든 예제를 문제별로 저장해 함께 실행합니다.
+- **Drafts**, **Template**: 코드를 문제별로 자동 저장하고, 언어별 템플릿으로 시작합니다.
+- **자동완성** (`⌘.`로 켜고 끔), **주석 전환** (`⌘/`)
+- **📚 문제집 창**, **다크 모드**: 모든 BOJ 페이지에서 씁니다.
 
-- **문제 패널**: 제출 페이지 왼쪽에 문제를 보여 줍니다. 한국어와 영어를 전환할 수 있고, 마지막에 고른 언어를 기억합니다(📌).
-
-### 검사와 실행
-
-- 실행 환경(컴파일러나 인터프리터)은 그 언어를 처음 쓸 때 한 번 불러오고, 이후에는 브라우저 창을 모두 닫을 때까지 메모리에 유지됩니다.
-- **Check syntax** (`⌘;`): 브라우저 안에서 코드를 검사합니다(C / C++는 clang, Python은 CPython, Java는 javac). 오류 줄을 누르면 그 위치로 이동합니다.
-- **Run examples** (`⌘'`): 예제 입력으로 코드를 실행하고 출력을 예제 출력과 비교합니다. 입력과 출력, 디버그 출력(stderr), 시간 초과(5초), 런타임 에러를 보여 줍니다. 런타임 에러나 시간 초과일 때는 IDE처럼 출력 순서대로의 콘솔, 원래 오류, 스택 추적(`at 함수 (main.cpp:줄)`, 누르면 이동), 종료 코드(SIGSEGV 등)를 보여 줍니다.
-- **+ Example**: 직접 만든 예제입니다. 문제별로 저장되고 문제의 예제와 함께 실행됩니다. 기대 출력을 비워 두면 출력만 확인할 수 있습니다.
-
-### 코드 작성
-
-- **Drafts**: 작성 중인 코드가 문제별로 자동 저장되고, 예제를 실행할 때마다 결과와 함께 스냅샷이 남습니다. 목록에서 미리 본 뒤 불러올 수 있습니다.
-- **Template**: 빈 에디터는 선택한 언어(C / C++ / Java / Python)의 템플릿으로 시작하고, 버튼으로 언제든 다시 적용할 수 있습니다. 템플릿은 확장의 설정에서 고칩니다.
-- **자동완성** (C / C++ / Java / Python): 이름을 두 글자 입력하거나 `.` `->` `::` 뒤에서 후보 목록이 열립니다. 변수의 타입을 따라갑니다. `v.` 뒤에는 `vector`의 멤버, 구조체 변수 뒤에는 그 필드, Java의 `list.get(0).` 뒤에는 원소 타입의 메서드, Python의 `input().split()[0].` 뒤에는 `str` 메서드가 나옵니다. `↑` `↓`로 고르고 `Enter` / `Tab`으로 넣고 `Esc`로 닫으며, `Ctrl+Space`로 직접 열 수 있습니다. 버튼 줄의 **Autocomplete on/off** 버튼(`⌘.`, 지원 언어에서만 보임)이나 설정에서 켜고 끕니다.
-- **주석 전환** (`⌘/`): 선택한 줄을 주석으로 바꾸거나 주석을 풉니다.
-
-### 모든 페이지
-
-- **📚 문제집 창**: 모든 BOJ 페이지의 오른쪽 아래에서 그룹별 문제집 이름을 보여 주고, 그룹별로 접을 수 있습니다. 이름을 누르면 그 문제집이 열립니다. 그룹은 그 그룹의 페이지를 방문하면 추가됩니다. 그룹과 별개로, 문제집 페이지(`/workbook/view/…`)에서 창을 열고 **＋ Add this workbook**을 누르면 **⭐ Shortcuts**에 넣어 둘 수 있습니다.
-- **다크 모드**: 확장 아이콘 메뉴에서 사이트 전체의 다크 모드를 켭니다.
-
-Windows / Linux에서는 `⌘` 대신 `Ctrl`을 씁니다.
+지원 언어는 C, C++, Python 3(및 PyPy3), Java입니다. 자세한 설명은 [docs/features.md](docs/features.md)에 있습니다.
 
 ## 제한 사항
 
-검사와 실행은 BOJ 서버가 아니라 브라우저 안의 WebAssembly 실행 환경(C / C++는 clang, Python은 Pyodide, Java는 TeaVM)에서 이루어집니다. 여기서 통과한 코드가 BOJ에서는 틀릴 수 있고, 그 반대도 있습니다.
-
-모든 언어에서 실행 시간은 BOJ와 다르고, 메모리 제한은 검사하지 않으며, 시간 제한은 문제와 상관없이 5초입니다.
-
-### C / C++
-
-- 대상이 32비트(wasm32)입니다. `long`과 포인터가 4바이트입니다(BOJ에서는 8바이트). 큰 수에는 `long long`을 쓰세요.
-- 재귀 깊이는 브라우저 때문에 약 10,000단계로 제한됩니다. BOJ에서 통과하는 깊은 재귀가 여기서는 멈출 수 있습니다.
-- 자동완성은 처음에 준비하는 데 몇 초가 걸립니다(에디터를 처음 누를 때 시작합니다).
-
-### C++만 해당
-
-- 표준 라이브러리가 GCC의 libstdc++가 아니라 libc++입니다. `<ext/pb_ds/...>` 같은 GCC 전용 헤더는 없습니다(`<bits/stdc++.h>`는 대체 헤더를 제공합니다).
-- 예제 실행에서는 예외(`try` / `throw`)가 동작하지 않습니다. 문법 검사에는 영향이 없습니다.
-
-### Python
-
-- Pyodide의 CPython 3.14로 실행됩니다. PyPy3를 골라도 마찬가지라 실행 시간이 BOJ와 크게 다를 수 있습니다.
-- 표준 라이브러리만 쓸 수 있습니다.
-- 자동완성은 코드를 실행하지 않고, 소스를 읽어 타입을 추론합니다. 대입, 반복문, 함수 결과, 컨테이너 원소는 따라가지만, 타입 표기가 없는 함수 매개변수처럼 알 수 없는 값에는 후보를 내지 않습니다. 표준 라이브러리 모듈만 지원하고, 처음 쓸 때 Python을 불러오느라 1~2초 기다립니다.
-
-### Java
-
-- JVM이 아니라 [TeaVM](https://teavm.org)으로 WebAssembly로 컴파일해 실행합니다. Java 표준 라이브러리의 일부만 있어서, BOJ에서 되는 코드도 없는 기능(스레드, `Integer.sum`이나 `Long.max` 같은 일부 메서드)을 쓰면 여기서는 컴파일되지 않습니다.
-- 입출력(`System.in`, `Scanner`, `BufferedReader`, `BufferedWriter`, `PrintWriter`), `printf` / `String.format`, `System.exit`는 확장이 자체로 만든 대체 구현입니다. 흔한 쓰임은 되지만 JVM과 똑같지는 않습니다(`Scanner`는 주요 메서드만, 서식은 `%d %s %c %b %f %e %x %o %n`).
-- 배열 범위 초과, 0으로 나누기, null 참조는 Java 예외가 아니라 런타임 에러로 프로그램을 끝내므로 `try` / `catch`로 잡을 수 없습니다. 런타임 에러에는 스택 추적(줄 번호)이 없습니다. 잘못된 형 변환은 `ClassCastException` 없이 지나갑니다.
-- 재귀 깊이는 함수에 따라 약 2,000~6,000단계로 제한됩니다(C / C++보다 얕음). BOJ에서 통과하는 깊은 재귀(큰 트리나 그래프의 DFS)가 여기서는 멈출 수 있습니다.
-- BOJ와 마찬가지로 클래스 이름은 `Main`이어야 합니다.
-- 자동완성은 컴파일러가 아니라 확장이 소스를 직접 읽어 만든 것입니다. 변수, 필드, 메서드 호출, 배열, 제네릭은 따라가지만, 람다의 매개변수나 `stream().map(...)`처럼 타입을 추론해야 하는 곳에서는 후보가 없거나 `Object`의 메서드만 나옵니다. 이 실행 환경에 있는 메서드만 보여 줍니다.
+실행은 BOJ 서버가 아니라 브라우저 안의 WebAssembly(clang, Pyodide, TeaVM)에서 이루어지므로 결과가 BOJ와 다를 수 있습니다. 시간 제한은 5초로 고정이고 메모리 제한은 검사하지 않습니다. C / C++는 32비트라 `long`이 4바이트이고, Java는 표준 라이브러리의 일부만 있습니다. 언어별 내용은 [docs/limitations.md](docs/limitations.md)에 있습니다.
 
 ## 라이선스
 
-확장의 자체 코드는 [Apache License 2.0](LICENSE)입니다(저작권 표시는 [NOTICE](NOTICE)).
-
-함께 들어 있는 clang(LLVM), Pyodide(CPython), TeaVM(javac)은 각자의 라이선스를 따릅니다. 목록과 수정 내역은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에, 라이선스 전문은 `licenses/`에 있습니다.
+확장의 자체 코드는 [Apache License 2.0](LICENSE)입니다([NOTICE](NOTICE)). 함께 들어 있는 clang(LLVM), Pyodide(CPython), TeaVM(javac)은 각자의 라이선스를 따릅니다([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), `licenses/`).
 
 ## 개발
 
-코드 구조는 [docs/structure.md](docs/structure.md)에 있습니다.
-
-### 스토어 패키지
-
 ```
-sh scripts/package.sh        # dist/bojx-<버전>.zip (테스트와 문서 제외)
+node test/run.mjs            # 테스트 (헤드리스 Chromium, acmicpc.net에는 접속하지 않음)
+sh scripts/package.sh        # 스토어 패키지: dist/bojx-<버전>.zip
 ```
 
-스토어 문구와 권한 사유는 [docs/store-listing.md](docs/store-listing.md), 개인정보처리방침은 [docs/privacy.md](docs/privacy.md)에 있습니다.
-
-### 테스트
-
-```
-node test/run.mjs
-```
-
-헤드리스 Chromium에 확장을 올려 실제로 예제를 실행해 봅니다. BOJ 페이지는 가짜로 대체하므로 acmicpc.net에는 접속하지 않습니다. 일부만 돌리는 방법과 케이스 추가 방법은 [docs/testing.md](docs/testing.md)에 있습니다.
+- 코드 구조: [docs/structure.md](docs/structure.md)
+- 테스트: [docs/testing.md](docs/testing.md)
+- 스토어 문구와 권한 사유: [docs/store-listing.md](docs/store-listing.md), 개인정보처리방침: [docs/privacy.md](docs/privacy.md)
