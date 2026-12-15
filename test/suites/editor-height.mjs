@@ -1,5 +1,6 @@
 // editor-height: dragging the status line under the editor sets the editor's height; it is
-// kept across a reload (and for other problems) and a double-click gives the page's own back.
+// kept across a reload (and for other problems). Until then, and after a double-click, it is
+// half the window's height.
 import { sleep } from '../harness/common.mjs';
 
 const STATUS = `document.querySelector('#boj-editor-status')`;
@@ -18,6 +19,8 @@ export default () => [{
     // CodeMirror sized itself again: its scroller fills the new height.
     const fitted = () => evaluate(`Math.abs(${EDITOR}.CodeMirror.getScrollInfo().clientHeight - ${EDITOR}.getBoundingClientRect().height) < 30`);
     const original = await height();
+    const half = await evaluate('Math.round(innerHeight / 2)');
+    if (Math.abs(original - half) > 2) throw new Error(`the editor must start at half the window (${half}): ${original}`);
     const mouse = (type, x, y, clickCount = 1) => send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount });
     const dragBy = async (dy) => {
       await evaluate(`${STATUS}.scrollIntoView({ block: 'center' })`);
@@ -47,7 +50,7 @@ export default () => [{
 
     // A double-click: the page's own height, nothing kept.
     await evaluate(`${STATUS}.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`);
-    if (!await until(`Math.round(${EDITOR}.getBoundingClientRect().height) === ${original}`, 2000)) throw new Error(`a double-click must give back ${original}: ${await height()}`);
+    if (!await until(`Math.round(${EDITOR}.getBoundingClientRect().height) === ${original}`, 2000)) throw new Error(`a double-click must give back half the window, ${original}: ${await height()}`);
     if (await storage(`chrome.storage.local.get('editorHeight').then((s) => 'editorHeight' in s)`)) throw new Error('a double-click must forget the height');
   },
 }];

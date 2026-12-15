@@ -3,8 +3,8 @@
 //  - the editor as a card: a grey header (Auto on the left; Template, Drafts and the shortcut
 //    list as icons on the right), the editor, a grey status line
 //  - a status line below it: when the code was last saved, the cursor position. Dragging it
-//    sets the editor's height (kept for every problem in "editorHeight"); a double-click
-//    gives the page's own height back
+//    sets the editor's height (kept for every problem in "editorHeight"); until then, and
+//    after a double-click, it is half the window's height
 //  - below that, the bottom panel: its tab row (Examples, Result) is always there; the page
 //    under it opens with a tab and folds away again with ✕ or Esc
 // Until the editor shows up (and on a page where it never does) the bar sits in the corner
@@ -86,13 +86,15 @@ BOJ.editorFrame = (() => {
   const MIN_HEIGHT = 120;
   const MAX_HEIGHT = 3000;
   // CodeMirror measures itself again on a window resize event.
+  const DEFAULT_HEIGHT = '50vh';
   const setHeight = (editor, px) => {
-    editor.style.height = px ? `${px}px` : '';
+    editor.style.height = px ? `${px}px` : DEFAULT_HEIGHT;
     dispatchEvent(new Event('resize'));
   };
   function resizable(editor) {
     Object.assign(status.style, { cursor: 'row-resize', userSelect: 'none', touchAction: 'none' });
     status.title = 'Drag to resize the editor · double-click to reset';
+    setHeight(editor, null);
     chrome.storage.local.get('editorHeight').then(({ editorHeight }) => {
       if (editorHeight) setHeight(editor, editorHeight);
     });
