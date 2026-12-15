@@ -50,7 +50,7 @@ On the submit page of Baekjoon Online Judge (acmicpc.net), write code next to th
 ## Graphics
 
 - **Icon** 128×128: `icons/icon-128.png` (source `icons/icon.svg`, rendered again with `node scripts/render-icons.mjs`)
-- **Screenshot**: `docs/store/1-example-run.png` (1280×800, the submit page with the problem panel and the button row). Between one and five can be uploaded; one is enough.
+- **Screenshot**: `docs/store/1-example-run.png` (1280×800, the submit page in dark mode: the problem panel, Run and 제출 above the editor card, the Testcase tab). Between one and five can be uploaded; one is enough.
 - Small promo tile 440×280 (optional)
 
 ## Privacy tab

@@ -2,7 +2,7 @@
 
 백준 온라인 저지(acmicpc.net) 제출 페이지를 위한 크롬 확장입니다. 문제를 옆에 두고 코드를 작성하고, 제출 전에 예제를 돌려 볼 수 있습니다.
 
-![문제 패널과 버튼 줄이 보이는 제출 페이지](docs/store/1-example-run.png)
+![문제 패널, 에디터, Testcase 탭이 보이는 제출 페이지 (다크 모드)](docs/store/1-example-run.png)
 
 ## 설치
 
