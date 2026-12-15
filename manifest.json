@@ -45,6 +45,8 @@
         "src/core/page-bridge.js",
         "src/core/language.js",
         "src/core/toolbar.js",
+        "src/core/editor-status.js",
+        "src/core/bottom-panel.js",
         "src/core/editor-frame.js",
         "src/core/result-box.js",
         "src/core/toast.js",
@@ -52,9 +54,13 @@
         "src/features/problem/problem-cache.js",
         "src/features/problem/problem.js",
         "src/features/problem/language-switch.js",
-        "src/features/problem/submissions.js",
+        "src/features/submissions/runtime-errors.js",
+        "src/features/submissions/status-page.js",
+        "src/features/submissions/judged-percent.js",
+        "src/features/submissions/submissions.js",
         "src/features/notes/notes-store.js",
         "src/features/notes/notes.js",
+        "src/features/problem/problem-view.js",
         "src/features/problem/panel.js",
         "src/features/check-run/diagnostics.js",
         "src/features/check-run/code-job.js",
@@ -69,7 +75,8 @@
         "src/features/autocomplete/autocomplete.js",
         "src/features/shortcuts/shortcuts-help.js",
         "src/features/timer/timer.js",
-        "src/features/code-open/code-open.js"
+        "src/features/submit-form/layout.js",
+        "src/features/submit-form/code-open.js"
       ]
     },
     {

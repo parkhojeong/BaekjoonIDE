@@ -1,13 +1,13 @@
-// The Testcase tab of the bottom panel (editor-frame.js): the problem's examples (read-only)
+// The Testcase tab of the bottom panel (bottom-panel.js): the problem's examples (read-only)
 // and my own cases (custom-tests.js, saved as you type), one at a time behind a row of chips:
 // Case 1 … Case n +, numbered on: the problem's examples first, then mine.
 BOJ.customTestsEditor = (() => {
   const { el } = BOJ.dom;
-  const frame = BOJ.editorFrame;
+  const panel = BOJ.bottomPanel;
   const store = BOJ.customTests;
   const { chips } = BOJ.resultBox;
 
-  const tab = frame.addTab('examples', 'Testcase', {
+  const tab = panel.addTab('examples', 'Testcase', {
     order: 1,
     onSelect: async ({ byUser }) => {
       await render();
@@ -198,7 +198,7 @@ BOJ.customTestsEditor = (() => {
 
   // Open from the start, so the examples are in view with the page. (Last: render() uses
   // everything above.)
-  frame.open('examples');
+  panel.open('examples');
 
   return { flush };
 })();

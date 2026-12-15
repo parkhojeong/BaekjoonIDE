@@ -1,9 +1,9 @@
-// The Test Result tab of the bottom panel (editor-frame.js): example-run output.
+// The Test Result tab of the bottom panel (bottom-panel.js): example-run output.
 BOJ.resultBox = (() => {
   const { el } = BOJ.dom;
-  const frame = BOJ.editorFrame;
+  const panel = BOJ.bottomPanel;
 
-  const tab = frame.addTab('result', 'Test Result', {
+  const tab = panel.addTab('result', 'Test Result', {
     order: 2,
     style: { font: '12px/1.45 Menlo, Consolas, monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-word' },
   });
@@ -11,10 +11,10 @@ BOJ.resultBox = (() => {
 
   const show = (nodes) => {
     tab.content.replaceChildren(...nodes);
-    frame.open('result');
+    panel.open('result');
   };
   const hide = () => {
-    if (frame.shown() === 'result') frame.close();
+    if (panel.shown() === 'result') panel.close();
   };
 
   // Building blocks for what goes in the tab.

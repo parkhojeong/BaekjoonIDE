@@ -31,7 +31,9 @@ src/
     editor.page.js             the page's editor: read, write, jump to a line, cursor, compiler marks
     language.js                the selected submit language → runtime
     toolbar.js                 the button row at the bottom right, shortcuts
-    editor-frame.js            around the editor: Run, the card (header, status line), the bottom panel (tabs)
+    editor-frame.js            around the editor: Run and 제출, the card's header; places the parts below
+    editor-status.js           the status line under the editor: saved, cursor, dragging the editor's height
+    bottom-panel.js            the bottom panel under the card: its tabs (Testcase, Test Result)
     result-box.js              the Result tab
     toast.js                   notices
   features/
@@ -39,15 +41,22 @@ src/
       problem.js               problem number, loading the problem page and examples (stored copy first)
       problem-cache.js         stored problem pages (the last 100; lets the submit page skip asking BOJ)
       save-on-visit.js         problem page: stores the problem when it is opened
-      panel.js                 the panel              + language-switch.js (Korean / English)
-      submissions.js           its Submissions tab: my submissions, read from BOJ's status page
+      panel.js                 the panel: its tabs, width, show / hide
+      problem-view.js          its Problem tab: the problem's text   + language-switch.js (Korean / English)
       mathjax.page.js          typesets formulas with the page's MathJax
+    submissions/             the problem panel's Submissions tab
+      status-page.js           reading my submissions from BOJ's status page (채점 현황)
+      runtime-errors.js        what a runtime error's kind means
+      judged-percent.js        how far judging had got before a wrong verdict ("judgedPercent")
+      submissions.js           the tab: the table, following a submission being judged
     notes/                   the problem panel's Notes tab, saved per problem
       notes.js                 the tab: the sketch above a text box
       sketch.html, sketch-frame.js  the sketch: Excalidraw in an extension page, in an iframe ("sketch:<problem id>")
       notes-store.js           the text's storage ("notes:<problem id>")
     timer/                   the timer on the right of the row with Run and 제출 ("timer:<problem id>")
-    code-open/               소스 코드 공개 as a dropdown right of the language select
+    submit-form/             BOJ's own submit form
+      layout.js                a shorter problem menu; beside the panel, no label column or fixed width
+      code-open.js             소스 코드 공개 as a dropdown right of the language select
     check-run/               Run   (uses problem for the examples)
       code-job.js              running a job with the editor's code
       diagnostics.js           compiler output, marks in the editor
@@ -124,3 +133,4 @@ npm install
 npm run format         # format everything
 npm run format:check   # check without changing
 ```
+

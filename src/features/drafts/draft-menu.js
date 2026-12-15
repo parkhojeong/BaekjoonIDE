@@ -21,7 +21,7 @@ BOJ.draftMenu = (() => {
   const showSaved = (count, at) => {
     frame.setLabel(button, count ? String(count) : '');
     button.title = at ? `Drafts: load a saved one · last saved ${timeText(at)}` : 'Drafts: load a saved one';
-    if (at) frame.setSaved(at);
+    if (at) BOJ.editorStatus.setSaved(at);
   };
 
   // Put `code` in the editor, with a notice that can undo it.
