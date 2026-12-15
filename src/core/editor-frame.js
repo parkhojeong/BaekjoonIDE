@@ -200,5 +200,6 @@ BOJ.editorFrame = (() => {
     setTimeout(() => watch.disconnect(), 15000);
   }
 
-  return { addButton, getLabel, setLabel, setSaved, addTab, open, close, shown };
+  // actions: the row above the card (Run, submit), for parts that are not buttons.
+  return { addButton, getLabel, setLabel, setSaved, addTab, open, close, shown, actions };
 })();
