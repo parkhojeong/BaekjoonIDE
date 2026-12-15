@@ -9,16 +9,30 @@ const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;
 // The submit page gets a real CodeMirror 5 editor (test/third_party/codemirror), as on BOJ.
 const vendored = (file) => read(ROOT, 'test', 'third_party', 'codemirror', file).replaceAll('</script', '<\\/script');
 
-// As on BOJ, the editor is inside the submit <form>; every submit attempt is counted (and
+// As on BOJ, the editor is inside the submit <form> (Bootstrap's form-horizontal: a fixed
+// page width, a column of labels on the left); every submit attempt is counted (and
 // stopped) so a test can tell that none of the extension's buttons sends the code.
 const SUBMIT = `<!doctype html><html><head><meta charset="utf-8"><title>Submit</title><style>${vendored('codemirror.css')}</style></head><body>
 <script>window.submits = 0; document.addEventListener('submit', (e) => { window.submits++; e.preventDefault(); }, true);</script>
 <a class="username" href="/user/me">me</a>
-<form id="submit_form" method="post" action="/submit/0">
-<select id="language" name="language">${Object.values(LANGUAGES).map((l) => `<option>${l}</option>`).join('')}</select>
-<textarea id="source" name="source"></textarea>
-<button type="submit" id="submit_button">제출</button>
+<div class="container content" style="width: 1170px; margin: 0 auto; padding: 0 15px">
+<form id="submit_form" class="form-horizontal" method="post" action="/submit/0">
+<div class="form-group" style="display: flow-root"><label class="col-md-2 control-label" style="float: left; width: 16.6%">문제</label>
+<div class="col-md-10" style="float: left; width: 83.3%">1000</div></div>
+<div class="form-group" style="display: flow-root"><label class="col-md-2 control-label" style="float: left; width: 16.6%" for="language">언어</label>
+<div class="col-md-10" style="float: left; width: 83.3%"><select id="language" name="language">${Object.values(LANGUAGES).map((l) => `<option>${l}</option>`).join('')}</select></div></div>
+<div class="form-group" id="code-open-row" style="display: flow-root"><label class="col-md-2 control-label" style="float: left; width: 16.6%">소스 코드 공개</label>
+<div class="col-md-10" style="float: left; width: 83.3%">
+<div class="radio"><label><input type="radio" name="code_open" value="open" checked> 공개</label></div>
+<div class="radio"><label><input type="radio" name="code_open" value="close"> 비공개</label></div>
+<div class="radio"><label><input type="radio" name="code_open" value="onlyaccepted"> 맞았을 때만 공개</label></div>
+</div></div>
+<div class="form-group" style="display: flow-root"><label class="col-md-2 control-label" style="float: left; width: 16.6%">소스 코드</label>
+<div class="col-md-10" style="float: left; width: 83.3%"><textarea id="source" name="source"></textarea></div></div>
+<div class="form-group" style="display: flow-root"><div class="col-md-offset-2 col-md-10" style="margin-left: 16.6%">
+<button type="submit" id="submit_button">제출</button></div></div>
 </form>
+</div>
 <script>${vendored('codemirror.js')}</script>
 <script>${vendored('clike.js')}</script>
 <script>CodeMirror.fromTextArea(document.getElementById('source'), { mode: 'text/x-c++src', lineNumbers: true, indentUnit: 4 });</script>

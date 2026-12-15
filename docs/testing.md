@@ -12,6 +12,7 @@ node test/run.mjs frame      # around the editor: Run, the card, the bottom pane
 node test/run.mjs submissions # the Submissions tab of the problem panel
 node test/run.mjs notes      # the Notes tab: sketch, text, saved per problem
 node test/run.mjs timer      # the problem timer
+node test/run.mjs code-open  # the 소스 코드 공개 dropdown, the form beside the panel
 node test/run.mjs cleanup    # closing every window lets go of the runtimes
 ```
 
@@ -25,7 +26,7 @@ To test a built package instead of the source folder, unpack the zip and point `
 EXTENSION_DIR=<folder the zip was unpacked to> node test/run.mjs
 ```
 
-`SHOT_DIR=<folder>` saves screenshots taken along the way (frame, submissions, notes, timer) to look at the layout.
+`SHOT_DIR=<folder>` saves screenshots taken along the way (frame, submissions, notes, timer, code-open) to look at the layout.
 
 ## Layout
 

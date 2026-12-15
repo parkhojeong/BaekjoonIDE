@@ -76,6 +76,7 @@
     const open = isOpen();
     panel.style.width = W();
     document.body.style.marginLeft = open ? W() : '';
+    document.documentElement.classList.toggle('boj-problem-open', open);
     toggle.style.left = open ? W() : '16px';
     divider.style.left = `calc(${W()} - 5px)`;
     // The page's editor (CodeMirror) measures itself again on a resize event.
@@ -115,6 +116,19 @@
     textContent: `#boj-problem-panel .mjx-copytext {
     display: inline-block; position: absolute; top: 0; left: 0; width: 0; height: 0;
     opacity: 0; overflow: hidden; }`,
+  }));
+  // Beside the panel the submit form has little room: drop BOJ's fixed page width and its
+  // column of labels (문제, 언어, 소스 코드 ...) on the left, so the form starts at the panel's edge.
+  const form = document.getElementById('submit_form');
+  form?.closest('.container')?.classList.add('boj-submit-container');
+  document.head.append(el('style', null, {
+    textContent: `
+    html.boj-problem-open .boj-submit-container { width: auto !important; max-width: none !important;
+      margin: 0 !important; padding-left: 12px !important; padding-right: 16px !important; }
+    html.boj-problem-open #submit_form .control-label { display: none !important; }
+    html.boj-problem-open #submit_form [class*="col-md-"] { width: 100% !important; float: none !important;
+      margin-left: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+    html.boj-problem-open #submit_form .form-group { margin-left: 0 !important; margin-right: 0 !important; }`,
   }));
   document.body.append(panel, divider, toggle);
   setOpen(true);
