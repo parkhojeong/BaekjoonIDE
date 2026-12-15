@@ -1,5 +1,5 @@
-// A toolbar button that does something with the editor's code through the in-browser
-// compiler or interpreter (Check syntax, Run examples). One job at a time: while one runs, all job buttons are
+// A button above the editor that does something with the editor's code through the in-browser
+// compiler or interpreter (Run). One job at a time: while one runs, all job buttons are
 // disabled.
 BOJ.codeJob = (() => {
   const { show, text } = BOJ.resultBox;
@@ -19,9 +19,9 @@ BOJ.codeJob = (() => {
       show([text('The code editor was not found.', '#c62828')]);
       return;
     }
-    const label = BOJ.toolbar.getLabel(button);
+    const label = BOJ.editorFrame.getLabel(button);
     for (const b of buttons) b.disabled = true;
-    BOJ.toolbar.setLabel(button, busyText);
+    BOJ.editorFrame.setLabel(button, busyText);
     // The wait message says "loading" only when the runtime really has to load first.
     let warm = false;
     chrome.runtime.sendMessage({ type: 'runtime-status', runtime: lang.runtime })
@@ -40,7 +40,7 @@ BOJ.codeJob = (() => {
     } finally {
       clearTimeout(slow);
       for (const b of buttons) b.disabled = false;
-      BOJ.toolbar.setLabel(button, label);
+      BOJ.editorFrame.setLabel(button, label);
     }
   }
 

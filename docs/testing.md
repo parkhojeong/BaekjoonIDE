@@ -13,7 +13,7 @@ node test/run.mjs cleanup    # closing every window lets go of the runtimes
 
 Needs Node 22 or later and Chromium (`npx playwright install chromium`, or set `CHROME_PATH`).
 
-The solutions in `test/cases/` (I/O, sorting, BFS / DFS, Dijkstra, DP, union-find, binary search, strings, stacks, big numbers, floating-point output, backtracking, ...) are run through **Run examples** of the extension loaded in headless Chromium, and the verdicts are checked. BOJ's pages are replaced by fakes, so nothing connects to acmicpc.net.
+The solutions in `test/cases/` (I/O, sorting, BFS / DFS, Dijkstra, DP, union-find, binary search, strings, stacks, big numbers, floating-point output, backtracking, ...) are run through **Run** of the extension loaded in headless Chromium, and the verdicts are checked. BOJ's pages are replaced by fakes, so nothing connects to acmicpc.net.
 
 To test a built package instead of the source folder, unpack the zip and point `EXTENSION_DIR` at it:
 

@@ -7,10 +7,14 @@
   if (!BOJ.problem.valid) return;
   const { el } = BOJ.dom;
   const { id } = BOJ.problem;
-  const WIDTH = '45vw';
+  // Width of the panel in vw: dragging the line between the panel and the page changes it
+  // (kept in chrome.storage.local "problemPanelWidth"); a double click puts it back.
+  const DEFAULT_WIDTH = 45;
+  let width = DEFAULT_WIDTH;
+  const W = () => `${width}vw`;
 
   const panel = el('div', {
-    position: 'fixed', top: 0, left: 0, width: WIDTH, height: '100vh',
+    position: 'fixed', top: 0, left: 0, width: W(), height: '100vh',
     overflowY: 'auto', boxSizing: 'border-box', padding: '16px 20px',
     borderRight: '1px solid #ccc', background: '#fff', zIndex: 99999,
   }, { id: 'boj-problem-panel', textContent: 'Loading the problem…' });
@@ -21,15 +25,56 @@
     background: '#fff', cursor: 'pointer',
   });
 
+  // The line between the panel and the page, a little wider than it looks so it is easy to grab.
+  const divider = el('div', {
+    position: 'fixed', top: 0, width: '9px', height: '100vh', zIndex: 100000, cursor: 'col-resize',
+  }, { title: 'Drag to resize · double-click to reset', id: 'boj-problem-divider' });
+
+  const isOpen = () => panel.style.display !== 'none';
   const setOpen = (open) => {
     panel.style.display = open ? 'block' : 'none';
-    document.body.style.marginLeft = open ? WIDTH : '';
+    divider.style.display = open ? 'block' : 'none';
     toggle.textContent = open ? 'Hide problem' : 'Show problem';
     // Open: pin to the panel's top-right corner. Closed: screen's top-left.
-    toggle.style.left = open ? WIDTH : '16px';
     toggle.style.transform = open ? 'translateX(calc(-100% - 16px))' : '';
+    applyWidth();
   };
-  toggle.onclick = () => setOpen(panel.style.display === 'none');
+  function applyWidth() {
+    const open = isOpen();
+    panel.style.width = W();
+    document.body.style.marginLeft = open ? W() : '';
+    toggle.style.left = open ? W() : '16px';
+    divider.style.left = `calc(${W()} - 5px)`;
+    // The page's editor (CodeMirror) measures itself again on a resize event.
+    dispatchEvent(new Event('resize'));
+  }
+  toggle.onclick = () => setOpen(!isOpen());
+
+  const clampWidth = (vw) => Math.round(Math.min(75, Math.max(20, vw)) * 10) / 10;
+  divider.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    divider.setPointerCapture(e.pointerId);
+    document.body.style.userSelect = 'none';
+    let frame = 0;
+    const move = (m) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        width = clampWidth((m.clientX / innerWidth) * 100);
+        applyWidth();
+      });
+    };
+    divider.addEventListener('pointermove', move);
+    divider.addEventListener('pointerup', () => {
+      divider.removeEventListener('pointermove', move);
+      document.body.style.userSelect = '';
+      chrome.storage.local.set({ problemPanelWidth: width });
+    }, { once: true });
+  });
+  divider.ondblclick = () => {
+    width = DEFAULT_WIDTH;
+    applyWidth();
+    chrome.storage.local.set({ problemPanelWidth: width });
+  };
 
   // BOJ's MathJax config adds each formula's TeX as hidden text (.mjx-copytext) so copying
   // keeps the source; the problem page's stylesheet hides it, the submit page's doesn't.
@@ -38,8 +83,12 @@
     display: inline-block; position: absolute; top: 0; left: 0; width: 0; height: 0;
     opacity: 0; overflow: hidden; }`,
   }));
-  document.body.append(panel, toggle);
+  document.body.append(panel, divider, toggle);
   setOpen(true);
+  chrome.storage.local.get({ problemPanelWidth: DEFAULT_WIDTH }, ({ problemPanelWidth }) => {
+    width = clampWidth(problemPanelWidth);
+    applyWidth();
+  });
 
   // The problem page is cached (problem.js); ↻ asks BOJ for it again.
   let failed = false;

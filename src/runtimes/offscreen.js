@@ -4,10 +4,10 @@ import clang from './clang/index.js';
 import python from './python/index.js';
 import java from './java/index.js';
 
-// msg.runtime (core/language.js) -> its runtime: { check, run, complete, isWarm }.
+// msg.runtime (core/language.js) -> its runtime: { run, complete, isWarm }.
 const RUNTIMES = { clang, python, java };
 // msg.type -> the runtime's function that answers it.
-const HANDLERS = { 'syntax-check': 'check', 'run-samples': 'run', complete: 'complete' };
+const HANDLERS = { 'run-samples': 'run', complete: 'complete' };
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.target !== 'offscreen') return;

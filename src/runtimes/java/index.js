@@ -10,13 +10,6 @@ const RUN_WORKER = new URL('./run-worker.js', import.meta.url);
 const compile = (msg) => runOnce(COMPILE_WORKER, { code: msg.code }, { waitForStart: true })
   .then((r) => (r.output == null ? { ok: false, output: r.error ?? 'Compilation failed.' } : r));
 
-// msg: { code } -> { ok, output }
-async function check(msg) {
-  const { ok, output } = await compile(msg);
-  keepSpares(COMPILE_WORKER, 1);
-  return { ok, output };
-}
-
 // msg: { code, inputs } -> { ok, output, results? } (one result per input).
 async function run(msg) {
   const compiled = await compile(msg);
@@ -30,4 +23,4 @@ async function run(msg) {
   return { ok: true, output: compiled.output, results };
 }
 
-export default { check, run, complete: completeJava, isWarm: () => hasSpare(COMPILE_WORKER) };
+export default { run, complete: completeJava, isWarm: () => hasSpare(COMPILE_WORKER) };

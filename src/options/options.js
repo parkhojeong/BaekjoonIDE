@@ -1,6 +1,7 @@
-// Settings popup: switches (dark mode, code completion) and the code template editor.
+// Settings popup: switches (dark mode) and the code template editor. Autocomplete is switched
+// with its own button on the submit page (features/autocomplete/autocomplete.js).
 // Each switch is a checkbox whose id is its chrome.storage.sync key.
-for (const [key, initial] of Object.entries({ dark: false, autocomplete: true })) {
+for (const [key, initial] of Object.entries({ dark: false })) {
   const box = document.getElementById(key);
   chrome.storage.sync.get({ [key]: initial }, (stored) => { box.checked = stored[key]; });
   box.addEventListener('change', () => chrome.storage.sync.set({ [key]: box.checked }));

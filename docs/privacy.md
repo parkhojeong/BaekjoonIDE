@@ -21,7 +21,7 @@ If Chrome sync is on, Chrome syncs the settings through your Google account. Tha
 ## Network requests
 
 - The only requests the extension makes are to acmicpc.net itself, the site you are looking at (a problem's page, a group's workbook list page). They are made with your existing session; the extension does not read or store your ID, password or cookies.
-- Checking syntax, running examples and autocomplete are done inside the browser by the compilers and interpreters bundled with the extension (WebAssembly). Your code never leaves the device.
+- Running examples and autocomplete are done inside the browser by the compilers and interpreters bundled with the extension (WebAssembly). Your code never leaves the device.
 - No analytics, ads or tracking. No code is downloaded from outside and run.
 
 ## Deleting data

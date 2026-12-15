@@ -27,7 +27,39 @@
     cm.scrollIntoView(null, 120);
   });
 
-  // Report edits (debounced) so they can be autosaved.
+  // Compiler messages shown in the editor: the line tinted, its number in red or amber, the
+  // word at the column underlined (hover for the message). They go away at the next edit.
+  let marked = [];
+  const clearMarks = () => {
+    for (const undo of marked) undo();
+    marked = [];
+  };
+  document.addEventListener('boj-panel-marks', (e) => {
+    const cm = editor();
+    if (!cm) return;
+    clearMarks();
+    cm.operation(() => {
+      for (const { line, col, severity, message } of e.detail) {
+        const at = line - 1;
+        if (at < 0 || at >= cm.lineCount()) continue;
+        const kind = severity === 'error' ? 'error' : 'warning';
+        const handle = cm.addLineClass(at, 'background', `boj-line-${kind}`);
+        cm.addLineClass(handle, 'gutter', `boj-gutter-${kind}`);
+        const word = cm.findWordAt({ line: at, ch: Math.max(0, col - 1) });
+        const empty = word.anchor.ch === word.head.ch;
+        const text = cm.markText(empty ? { line: at, ch: 0 } : word.anchor,
+          empty ? { line: at, ch: cm.getLine(at).length } : word.head,
+          { className: `boj-mark-${kind}`, title: message });
+        marked.push(() => {
+          cm.removeLineClass(handle, 'background', `boj-line-${kind}`);
+          cm.removeLineClass(handle, 'gutter', `boj-gutter-${kind}`);
+          text.clear();
+        });
+      }
+    });
+  });
+
+  // Report edits (debounced) so they can be autosaved, and the cursor position.
   (async () => {
     let cm = editor();
     for (let i = 0; i < 50 && !cm; i++) {
@@ -37,10 +69,17 @@
     if (!cm) return;
     let timer = null;
     cm.on('change', () => {
+      if (marked.length) clearMarks();
       clearTimeout(timer);
       timer = setTimeout(() => {
         document.dispatchEvent(new CustomEvent('boj-panel-code-changed', { detail: cm.getValue() }));
       }, 500);
     });
+    const reportCursor = () => {
+      const { line, ch } = cm.getCursor();
+      document.dispatchEvent(new CustomEvent('boj-panel-cursor', { detail: { line: line + 1, col: ch + 1 } }));
+    };
+    cm.on('cursorActivity', reportCursor);
+    reportCursor();
   })();
 })();

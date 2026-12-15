@@ -22,6 +22,11 @@ BOJ.page = (() => {
     goto: (line, col = 1) => send('goto', { line, col }),
     // fn(code) after each edit, debounced by the page side.
     onCodeChanged: (fn) => document.addEventListener('boj-panel-code-changed', (e) => fn(e.detail)),
+    // fn({ line, col }) when the cursor moves (1-based).
+    onCursor: (fn) => document.addEventListener('boj-panel-cursor', (e) => fn(e.detail)),
+    // Mark compiler messages in the editor: [{ line, col, severity: 'error' | 'warning', message }].
+    // An empty list clears them; so does the next edit.
+    mark: (marks) => send('marks', marks),
     // Typeset the problem panel's formulas with the page's MathJax.
     typesetPanel: () => send('typeset'),
   };

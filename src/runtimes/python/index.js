@@ -1,13 +1,10 @@
-// Python: checking and running on Pyodide (run-worker.js, one Worker per run) and
+// Python: running on Pyodide (run-worker.js, one Worker per run) and
 // completing (complete-worker.js, complete.py).
 import { runOnce, keepSpares, hasSpare, pooled, MAX_PARALLEL } from '../run-once.js';
 
 const RUN_WORKER = new URL('./run-worker.js', import.meta.url);
 const python = (payload) => runOnce(RUN_WORKER, payload, { waitForStart: true });
 let spareCount = 1; // as many as the last run used at once
-
-// msg: { code } -> { ok, output }
-const check = (msg) => python({ op: 'check', code: msg.code }).finally(() => keepSpares(RUN_WORKER, spareCount));
 
 // msg: { code, inputs } -> { ok, output, results? }. A syntax error counts as a compile error.
 async function run(msg) {
@@ -60,4 +57,4 @@ function complete({ code, line, col, prefix }) {
   });
 }
 
-export default { check, run, complete, isWarm: () => hasSpare(RUN_WORKER) };
+export default { run, complete, isWarm: () => hasSpare(RUN_WORKER) };

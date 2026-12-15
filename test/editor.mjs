@@ -79,13 +79,13 @@ export default [
     await t.code(START);
     await t.key('.', { mod: true });
     await t.sleep(400);
-    check(await t.toggleLabel() === 'Autocomplete off', `⌘. (Ctrl+.) must turn it off: ${await t.toggleLabel()}`);
+    check(await t.toggleLabel() === 'off', `⌘. (Ctrl+.) must turn it off: ${await t.toggleLabel()}`);
     check(await t.lastLine() === '    ', `the shortcut must not type anything: ${JSON.stringify(await t.lastLine())}`);
     await t.type('vec.');
     check(await t.list(1500) === null, 'no list while it is off');
     await t.key('.', { mod: true });
     await t.sleep(400);
-    check(await t.toggleLabel() === 'Autocomplete on', `pressing again must turn it on: ${await t.toggleLabel()}`);
+    check(await t.toggleLabel() === 'on', `pressing again must turn it on: ${await t.toggleLabel()}`);
     await t.code(START);
     await t.type('vec.');
     check(has(await t.list(), 'push_back'), 'the list must come back once on');
@@ -122,14 +122,14 @@ export default [
     check(has(await t.list(), 'npos'), 'string::n must offer npos');
   } },
   { name: 'toggle-button', async run(t, check) {
-    check(await t.toggleLabel() === 'Autocomplete on', `must start on: ${await t.toggleLabel()}`);
+    check(await t.toggleLabel() === 'on', `must start on: ${await t.toggleLabel()}`);
     await t.toggle();
-    check(await t.toggleLabel() === 'Autocomplete off', `clicking must turn it off: ${await t.toggleLabel()}`);
+    check(await t.toggleLabel() === 'off', `clicking must turn it off: ${await t.toggleLabel()}`);
     await t.code(START);
     await t.type('vec.');
     check(await t.list(1500) === null, 'no list while it is off');
     await t.toggle();
-    check(await t.toggleLabel() === 'Autocomplete on', 'clicking again must turn it on');
+    check(await t.toggleLabel() === 'on', 'clicking again must turn it on');
     await t.code(START);
     await t.type('vec.');
     check(has(await t.list(), 'push_back'), 'the list must come back once on');

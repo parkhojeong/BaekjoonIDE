@@ -1,4 +1,4 @@
-// Routes syntax-check / example-run / code-completion requests from the submit page to the offscreen document.
+// Routes example-run / code-completion requests from the submit page to the offscreen document.
 // One shared promise: requests that arrive together must all wait for the same document to
 // finish loading (asking hasDocument() separately can say yes before its script has run).
 let offscreen = null;
@@ -33,7 +33,7 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (!['syntax-check', 'run-samples', 'complete', 'runtime-status'].includes(msg?.type) || msg.target) return;
+  if (!['run-samples', 'complete', 'runtime-status'].includes(msg?.type) || msg.target) return;
   ensureOffscreen()
     .then(() => chrome.runtime.sendMessage({ ...msg, target: 'offscreen' }))
     .then(sendResponse, (e) => sendResponse({ ok: false, output: `Could not start: ${e.message}` }));

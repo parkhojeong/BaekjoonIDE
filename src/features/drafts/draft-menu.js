@@ -1,7 +1,7 @@
-// "Drafts" button and its menu of saved drafts: code preview on the left, list on the right.
+// Drafts button (an icon above the editor) and its menu of saved drafts: code preview on the left, list on the right.
 // Hovering an entry previews it; clicking loads it.
 BOJ.draftMenu = (() => {
-  const { el, BUTTON_STYLE } = BOJ.dom;
+  const { el, ICONS } = BOJ.dom;
   const store = BOJ.draftStore;
   const LOADED_MS = 4000; // how long "… loaded" notices stay up
 
@@ -10,11 +10,14 @@ BOJ.draftMenu = (() => {
   });
   const lineCount = (code) => code.split('\n').length;
 
-  const button = el('button', BUTTON_STYLE, { textContent: 'Drafts ▾', title: 'Load a saved draft' });
-  // The button shows how many drafts are kept; its tooltip, when the last one was saved.
+  const frame = BOJ.editorFrame;
+  const button = frame.addButton('', { icon: ICONS.drafts, title: 'Drafts', side: 'right', order: 2 });
+  // The button shows how many drafts are kept; its tooltip and the status line, when the last
+  // one was saved.
   const showSaved = (count, at) => {
-    button.textContent = count ? `Drafts (${count}) ▾` : 'Drafts ▾';
-    button.title = at ? `Load a saved draft · last saved ${timeText(at)}` : 'Load a saved draft';
+    frame.setLabel(button, count ? String(count) : '');
+    button.title = at ? `Drafts: load a saved one · last saved ${timeText(at)}` : 'Drafts: load a saved one';
+    if (at) frame.setSaved(at);
   };
 
   // Put `code` in the editor, with a notice that can undo it.

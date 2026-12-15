@@ -1,11 +1,10 @@
-// Ties drafts and templates to the editor: adds the Drafts / Template buttons, offers the
+// Ties drafts and templates to the editor (their buttons sit above it): offers the
 // latest draft back when the page opens (or starts an empty editor from the template),
 // then autosaves as you type and snapshots every example run.
 (async () => {
   if (!BOJ.problem.valid) return;
   const { page, toast, draftStore: store, draftMenu: menu, codeTemplate } = BOJ;
 
-  BOJ.toolbar.row.prepend(menu.button, codeTemplate.button);
   store.onSaved(menu.showSaved);
 
   // ------------------------------------------------------------ restore on open

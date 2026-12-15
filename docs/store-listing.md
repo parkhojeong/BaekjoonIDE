@@ -14,7 +14,7 @@ Every new upload needs a higher `version` in `manifest.json`.
 ## Store listing
 
 - **Name**: bojx - Baekjoon Submit Helper (`name` in the manifest)
-- **Summary** (at most 132 characters, `description` in the manifest): Baekjoon (acmicpc.net) submit page: problem panel, run examples and check syntax for C/C++/Python/Java, drafts, autocomplete.
+- **Summary** (at most 132 characters, `description` in the manifest): Baekjoon (acmicpc.net) submit page: problem panel, run examples for C/C++/Python/Java, drafts, autocomplete.
 - **Category**: Developer Tools
 - **Language**: English
 
@@ -26,9 +26,8 @@ On the submit page of Baekjoon Online Judge (acmicpc.net), write code next to th
 ■ Reading the problem
 · The problem is shown on the left of the submit page (Korean / English).
 
-■ Checking and running (C, C++, Python 3 / PyPy3, Java)
-· Check syntax: click an error line to jump to it.
-· Run examples: runs the problem's examples and compares the output; shows time limit exceeded, runtime errors and the line they happened on.
+■ Running (C, C++, Python 3 / PyPy3, Java)
+· Run: runs the problem's examples and compares the output; shows time limit exceeded, runtime errors and the line they happened on.
 · Your own examples, saved per problem, run together with the problem's.
 · The compilers and interpreters are part of the extension, so your code never leaves your device.
 
@@ -43,7 +42,7 @@ On the submit page of Baekjoon Online Judge (acmicpc.net), write code next to th
 · Dark mode.
 
 ■ Good to know
-· Checking and running happen in a WebAssembly runtime inside the browser, not on BOJ's judge. Run times and some behavior can differ from the real judging.
+· Running happens in a WebAssembly runtime inside the browser, not on BOJ's judge. Run times and some behavior can differ from the real judging.
 · This is not an official extension of Baekjoon Online Judge.
 · Source: https://github.com/parkhojeong/boj-extension
 ```
@@ -56,7 +55,7 @@ On the submit page of Baekjoon Online Judge (acmicpc.net), write code next to th
 
 ## Privacy tab
 
-- **Single purpose**: helps with solving problems on Baekjoon Online Judge (acmicpc.net): reading the problem on the submit page, checking and running code and help with writing it, shortcuts to workbooks, dark mode.
+- **Single purpose**: helps with solving problems on Baekjoon Online Judge (acmicpc.net): reading the problem on the submit page, running code on the examples and help with writing it, shortcuts to workbooks, dark mode.
 - **Permission justifications**
   - `storage`: stores drafts of your code, your own examples, recently viewed problems, the workbook lists and the settings (dark mode, autocomplete, templates) in the browser.
   - `offscreen`: runs the C / C++, Python and Java compilers and the user's programs in Web Workers. A service worker cannot create Workers, so an offscreen document is needed.

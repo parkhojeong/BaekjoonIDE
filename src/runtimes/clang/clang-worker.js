@@ -1,5 +1,4 @@
 // Runs the WebAssembly build of clang (YoWASP, in ./clang). One request at a time:
-//   op 'check'    -> syntax check only
 //   op 'complete' -> code completion at line:col (clang's -code-completion-at), see below
 //   op 'compile'  -> build a WASI program, returned as wasm bytes
 import { runClang } from '../../../third_party/clang/bundle.js';
@@ -39,11 +38,6 @@ async function run(argv, inputs) {
 }
 
 const handlers = {
-  async check({ code, cxx, std }) {
-    const r = await clang(cxx, [`-std=${std}`, '-fsyntax-only', '-fno-color-diagnostics', '-ferror-limit=30'], code);
-    return { ok: r.ok, output: r.stderr };
-  },
-
   // Completions at line:col (1-based; the start of the word being typed), narrowed to
   // names starting with `prefix`. -> { ok, items: [{ name, type, signature, overloads }], more }
   async complete({ id, code, cxx, std, line, col, prefix = '', member = false }) {
@@ -118,7 +112,7 @@ function completions(stdout, prefix, member) {
 }
 
 async function handle(data) {
-  const { id, op = 'check' } = data;
+  const { id, op } = data;
   try {
     const result = await handlers[op](data);
     self.postMessage({ id, ...result }, result.wasm ? [result.wasm.buffer] : []);

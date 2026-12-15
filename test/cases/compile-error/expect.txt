@@ -1,1 +1,1 @@
-(Compile error|Syntax error)[\s\S]*(Main\.java:3|Main\.py:2|main\.cpp:[56]):
+(Compile Error|Syntax Error)[\s\S]*(Main\.java:3|Main\.py:2|main\.cpp:[56]):

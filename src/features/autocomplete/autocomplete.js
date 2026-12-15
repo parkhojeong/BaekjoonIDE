@@ -2,21 +2,20 @@
 // shows the list) by asking the offscreen document what fits at the cursor: clang for
 // C / C++ (runtimes/clang/clang-worker.js), our own analysis for Java (runtimes/java/complete.js)
 // and Python (runtimes/python/complete.py).
-// Switched on and off with the "Autocomplete" button in the toolbar (shown only while a supported
-// language is selected; ⌘. / Ctrl+. presses it) or the same setting in the settings popup (chrome.storage.sync
-// "autocomplete").
+// Switched on and off with the "● Auto" button above the editor (shown only while a supported
+// language is selected; ⌘. / Ctrl+. presses it), stored as chrome.storage.sync "autocomplete".
 (() => {
   const send = (name, detail) => document.dispatchEvent(new CustomEvent(`boj-panel-${name}`, { detail }));
 
-  const { el, BUTTON_STYLE } = BOJ.dom;
+  const { el } = BOJ.dom;
 
   let enabled = true;
   const { mod } = BOJ.toolbar;
-  const button = el('button', BUTTON_STYLE);
-  const label = el('span');
-  button.append(label, el('span', { marginLeft: '6px', fontSize: '11px', opacity: '.55' }, { textContent: `${mod}.` }));
+  const button = BOJ.editorFrame.addButton('Auto', { shortcut: { key: '.', code: 'Period' }, order: 4 });
+  // "● Auto": the dot is blue while on, grey while off (and the button is dimmed when off).
+  const dot = el('span', { fontSize: '10px' }, { textContent: '●' });
+  button.prepend(dot);
   button.onclick = () => chrome.storage.sync.set({ autocomplete: !enabled });
-  BOJ.codeTemplate.button.after(button);
 
   // The button only makes sense for a language that has completion. BOJ's language picker
   // does not reliably fire a change event on the <select>, so also look now and then.
@@ -26,20 +25,11 @@
   document.addEventListener('change', showForLanguage, true);
   setInterval(showForLanguage, 500);
 
-  // ⌘. (Ctrl+. elsewhere) presses the button. Like the toolbar's shortcuts: capture phase so
-  // it works while typing in the editor, physical key so a Korean IME doesn't matter.
-  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-  window.addEventListener('keydown', (e) => {
-    if (e.code !== 'Period' || !(isMac ? e.metaKey : e.ctrlKey) || e.shiftKey || e.altKey || !supported()) return;
-    e.preventDefault();
-    e.stopPropagation();
-    button.click();
-  }, true);
-
   // Tell the page side and show the state on the button.
   const announce = () => {
     send('complete-enabled', enabled);
-    label.textContent = `Autocomplete ${enabled ? 'on' : 'off'}`;
+    dot.style.color = enabled ? '#0076c0' : '#999';
+    button.setAttribute('aria-pressed', String(enabled));
     button.style.opacity = enabled ? '' : '.55';
     button.title = `Autocomplete (C / C++ / Java / Python) is ${enabled ? 'on' : 'off'} (click to turn it ${enabled ? 'off' : 'on'} · ${mod}.)`;
   };

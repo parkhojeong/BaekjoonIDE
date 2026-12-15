@@ -5,14 +5,16 @@ BOJ.runReport = (() => {
   const { text } = BOJ.resultBox;
   const RED = '#c62828';
   const PRE_STYLE = {
-    margin: '2px 0 0', padding: '6px 8px', background: 'rgba(127,127,127,.12)',
-    border: 'none', borderRadius: '4px', overflow: 'auto', font: 'inherit',
+    margin: '4px 0 0', padding: '9px 12px', background: 'rgba(127,127,127,.12)',
+    border: 'none', borderRadius: '8px', overflow: 'auto', font: '13px/1.5 Menlo, Consolas, monospace',
   };
+  // A block's title: small, grey, not monospace.
+  const label = (s) => el('div', { font: '12px sans-serif', color: '#777' }, { textContent: s });
 
   // A titled block of preformatted text.
   const block = (title, body) => {
-    const wrap = el('div', { marginTop: '4px' });
-    wrap.append(text(title, '#555'), el('pre', { ...PRE_STYLE, maxHeight: '160px' }, { textContent: body }));
+    const wrap = el('div', { marginTop: '10px' });
+    wrap.append(label(title), el('pre', { ...PRE_STYLE, maxHeight: '160px' }, { textContent: body }));
     return wrap;
   };
 
@@ -35,8 +37,8 @@ BOJ.runReport = (() => {
   // order they were written; then, as a native run would end, the raw error with its stack
   // trace (frames jump to their line) and "Process finished with exit code ...".
   function consoleBlock(r, note, file) {
-    const wrap = el('div', { marginTop: '4px' });
-    wrap.append(text(`Console (in output order, stderr in red)${note}`, '#555'));
+    const wrap = el('div', { marginTop: '10px' });
+    wrap.append(label(`Console (in output order, stderr in red)${note}`));
     const pre = el('pre', { ...PRE_STYLE, maxHeight: '320px', whiteSpace: 'pre-wrap', wordBreak: 'break-all' });
     const add = (t, color, onclick) => {
       const span = el('span', null, { textContent: t });
@@ -74,32 +76,26 @@ BOJ.runReport = (() => {
   function caseBox(sample, r, verdict, file) {
     const expected = sample.output;
     const out = r.stdout ?? '';
-    const shownOnly = expected == null && verdict.good; // ran fine, nothing to compare with
-    const box = el('div', { borderTop: '1px solid rgba(127,127,127,.3)', padding: '6px 0' });
-    const mark = shownOnly ? '▶' : verdict.good ? '✓' : '✗';
-    const head = text(`${mark} ${sample.name}: ${verdict.text}`, shownOnly ? '#555' : verdict.good ? '#2e7d32' : RED);
-    head.style.fontWeight = 'bold';
-    box.append(head);
+    const box = el('div');
+    // This case's own details: how it failed (the heading names only the first failure) and
+    // its run time.
+    const line = el('div', { font: '12px sans-serif', color: '#777' });
+    if (verdict.text) line.append(el('span', { color: RED }, { textContent: verdict.text }));
+    if (r.ms != null && !r.timeout) line.append(`${verdict.text ? ' · ' : ''}Runtime: ${r.ms} ms`);
+    if (line.childNodes.length) box.append(line);
     const cut = (truncated) => (truncated ? ' (cut off after 1MB)' : '');
-    const killed = r.timeout ? ' (until stopped)' : '';
     box.append(block('Input', sample.input));
     if (r.timeout || r.error || r.exitCode) {
       // Stopped abnormally: like an IDE, one console with everything printed (stdout and
       // stderr in order) and how the process ended as its last line.
-      if (expected != null) box.append(block('Expected output', expected));
       box.append(consoleBlock(r, cut(r.stdoutTruncated || r.stderrTruncated), file));
+      if (expected != null) box.append(block('Expected', expected));
       return box;
     }
-    const mine = block(`Your output${cut(r.stdoutTruncated)}`, out || '(no output)');
-    // Output (passing) or expected vs mine side by side (failing).
-    if (expected != null && !verdict.good) {
-      const pair = el('div', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' });
-      pair.append(block('Expected output', expected), mine);
-      box.append(pair);
-    } else {
-      box.append(expected != null ? block('Output', out || '(no output)') : mine);
-    }
-    if (r.stderr?.trim()) box.append(block(`Debug output (stderr)${killed}${cut(r.stderrTruncated)}`, r.stderr));
+    // Input, Stderr (debug prints), Output, Expected, one under another.
+    if (r.stderr?.trim()) box.append(block(`Stderr${cut(r.stderrTruncated)}`, r.stderr));
+    box.append(block(`Output${cut(r.stdoutTruncated)}`, out || '(no output)'));
+    if (expected != null) box.append(block('Expected', expected));
     return box;
   }
 

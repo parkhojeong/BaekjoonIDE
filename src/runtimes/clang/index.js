@@ -1,4 +1,4 @@
-// C / C++: checking, running and completing with clang (clang-worker.js) and running the
+// C / C++: running and completing with clang (clang-worker.js) and running the
 // compiled programs (run-worker.js).
 import { runOnce } from '../run-once.js';
 import { stackMapper } from './stack-trace.js';
@@ -30,7 +30,7 @@ function getWorker() {
   return worker;
 }
 
-// op: 'check' | 'complete' | 'compile' (see clang-worker.js); request: its fields
+// op: 'complete' | 'compile' (see clang-worker.js); request: its fields
 // ({ code, cxx, std, ... }). Never rejects.
 function callClang(op, { code, cxx, std, line, col, prefix, member }) {
   return new Promise((resolve) => {
@@ -61,7 +61,6 @@ async function run(msg) {
 }
 
 export default {
-  check: (msg) => callClang('check', msg),
   run,
   complete: (msg) => callClang('complete', msg),
   // Whether a request would be answered without loading clang first.

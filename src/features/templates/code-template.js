@@ -1,7 +1,6 @@
-// "Template" button: replaces the editor contents with the code template for the selected
+// Template button (an icon above the editor): replaces the editor contents with the code template for the selected
 // language (C / C++ / Java / Python; templates are edited in the extension settings).
 BOJ.codeTemplate = (() => {
-  const { el, BUTTON_STYLE } = BOJ.dom;
   const NOTICE_MS = 4000;
   let templates = { ...BOJ.templates.DEFAULTS };
 
@@ -26,9 +25,10 @@ BOJ.codeTemplate = (() => {
     BOJ.page.goto(line + 1, lines[line].length + 1);
   }
 
-  const button = el('button', BUTTON_STYLE, {
-    textContent: 'Template',
-    title: 'Replace the code with the selected language\'s template (can be undone · edit templates in the extension settings)',
+  const button = BOJ.editorFrame.addButton('', {
+    icon: BOJ.dom.ICONS.template,
+    title: 'Template: replace the code with the selected language\'s template (can be undone · edit templates in the extension settings)',
+    side: 'right', order: 1,
   });
   button.onclick = async () => {
     await load();

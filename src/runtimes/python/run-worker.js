@@ -2,7 +2,6 @@
 // WebAssembly, in third_party/pyodide). Started fresh for every run, like run-worker.js, so the
 // page can terminate() it on timeout. Python starts loading as soon as the Worker starts,
 // before its one request comes: the page keeps spare Workers ready (../run-once.js).
-//   op 'check' -> syntax check only: { ok, output }
 //   op 'run'   -> { started } once Python is loaded, output chunks while it runs, then the
 //                 result ({ compileError } instead when the code doesn't parse)
 import { loadPyodide } from '../../../third_party/pyodide/pyodide.mjs';
@@ -13,7 +12,7 @@ const FILE = 'Main.py';
 const loading = loadPyodide({ indexURL: new URL('../../../third_party/pyodide/', import.meta.url).href });
 loading.catch(() => {}); // reported when the request comes
 
-// Python side: check() and run() return JSON.
+// Python side: run() returns JSON.
 const HARNESS = `
 import json, linecache, sys, traceback
 
@@ -24,9 +23,6 @@ def _syntax_error(src):
         return {'line': e.lineno or 1, 'col': e.offset or 1,
                 'message': f'{type(e).__name__}: {e.msg}', 'text': (e.text or '').rstrip()}
     return None
-
-def check(src):
-    return json.dumps(_syntax_error(src))
 
 def run(src):
     syntax = _syntax_error(src)
@@ -113,12 +109,6 @@ self.onmessage = async ({ data: { op, code, input = '' } }) => {
     harness = (name) => JSON.parse(scope.get(name)(code));
   } catch (e) {
     self.postMessage({ ok: false, output: `Could not load Python: ${e?.message ?? e}`, error: `Could not load Python: ${e?.message ?? e}` });
-    return;
-  }
-
-  if (op === 'check') {
-    const syntax = harness('check');
-    self.postMessage({ ok: !syntax, output: syntax ? diagnostic(syntax) : '' });
     return;
   }
 

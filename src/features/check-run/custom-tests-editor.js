@@ -1,157 +1,157 @@
-// "+ Example" button: a panel to add/edit my own test cases (custom-tests.js); saved as you type.
-// The problem's own examples are listed first, read-only, each with a button to copy it
-// into a case of my own.
-(() => {
+// The Testcase tab of the bottom panel (editor-frame.js): the problem's examples (read-only)
+// and my own cases (custom-tests.js, saved as you type), one at a time behind a row of chips:
+// Case 1 … Case n +, numbered on: the problem's examples first, then mine.
+BOJ.customTestsEditor = (() => {
   const { el } = BOJ.dom;
+  const frame = BOJ.editorFrame;
   const store = BOJ.customTests;
+  const { chips } = BOJ.resultBox;
 
-  const addTests = BOJ.toolbar.addButton('+ Example');
-  addTests.title = 'Add or edit your own examples (they run together with the problem\'s)';
+  const tab = frame.addTab('examples', 'Testcase', {
+    order: 1,
+    onSelect: async ({ byUser }) => {
+      await render();
+      // Clicked: focus the case's input. (Not when it opens with the page: the focus stays.)
+      if (byUser) tab.content.querySelector('textarea:not([readonly])')?.focus({ preventScroll: true });
+    },
+  });
+  // The tab shows how many cases of my own there are.
   const updateCount = (tests) => {
     const n = store.filled(tests).length;
-    BOJ.toolbar.setLabel(addTests, n ? `+ Example (${n})` : '+ Example');
+    tab.setLabel(n ? `Testcase (${n})` : 'Testcase');
   };
   store.load().then(updateCount);
 
-  const editor = el('div', {
-    display: 'none', flexDirection: 'column', position: 'fixed', right: '16px', bottom: '64px', zIndex: 100001,
-    width: 'min(760px, calc(100vw - 32px))', height: 'min(560px, calc(100vh - 96px))', boxSizing: 'border-box',
-    padding: '10px 12px', background: '#fff', border: '1px solid #999', borderRadius: '6px',
-    boxShadow: '0 2px 10px rgba(0,0,0,.2)', fontSize: '13px', color: '#222',
-  });
-  document.body.append(editor);
-  const editorOpen = () => editor.style.display !== 'none';
-  const closeEditor = () => { editor.style.display = 'none'; };
-
-  const smallButton = (label, onclick) => el('button', {
-    padding: '3px 10px', border: '1px solid #999', borderRadius: '4px', background: '#fff', cursor: 'pointer',
-  }, { textContent: label, onclick });
-
-  // onInput: called with the new text; none makes it read-only (and only as tall as its text).
+  // A text box as tall as its text, up to a limit (then it scrolls). onInput: called with the
+  // new text; none makes it read-only.
+  const MAX_HEIGHT = 220;
   const area = (value, placeholder, onInput) => {
-    const lines = value.split('\n').length;
     const t = el('textarea', {
-      width: '100%', height: onInput ? '110px' : `${Math.min(110, Math.max(40, lines * 17 + 14))}px`,
-      boxSizing: 'border-box', resize: 'vertical', padding: '6px',
-      font: '12px/1.45 Menlo, Consolas, monospace', border: '1px solid #ccc', borderRadius: '4px',
-      background: onInput ? '#fff' : '#f7f7f7', color: '#222',
-    }, { value, placeholder, spellcheck: false, readOnly: !onInput });
-    if (onInput) t.oninput = () => onInput(t.value);
+      width: '100%', boxSizing: 'border-box', resize: 'none', overflowY: 'auto', padding: '6px 8px',
+      font: '12px/1.45 Menlo, Consolas, monospace', border: '1px solid #ccc', borderRadius: '6px',
+      background: onInput ? '#fff' : '#f7f7f7', color: '#222', display: 'block',
+    }, { value, placeholder, spellcheck: false, readOnly: !onInput, rows: 1 });
+    const fit = () => {
+      t.style.height = 'auto';
+      t.style.height = `${Math.min(MAX_HEIGHT, Math.max(36, t.scrollHeight + 2))}px`;
+    };
+    requestAnimationFrame(fit);
+    t.addEventListener('input', () => {
+      fit();
+      onInput?.(t.value);
+    });
     // Keep keystrokes here away from the editor's shortcuts (but ⌘' still runs).
     t.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
     return t;
   };
-  const column = (label, field) => {
-    const c = el('div');
-    c.append(el('div', { color: '#666', fontSize: '12px', marginBottom: '2px' }, { textContent: label }), field);
-    return c;
+  // A label (with optional buttons on its right) over a field.
+  const field = (label, box, actions = []) => {
+    const wrap = el('div', { marginBottom: '10px' });
+    const head = el('div', { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' });
+    head.append(el('span', { color: '#666', fontSize: '12px', flex: '1' }, { textContent: label }), ...actions);
+    wrap.append(head, box);
+    return wrap;
+  };
+  const note = (text, color = '#888') => el('div', { color, fontSize: '12px' }, { textContent: text });
+
+  // Which chip is selected, by what it shows: { kind: 'example' | 'case', index }.
+  let selected = null;
+
+  // Typing is saved shortly after it stops; flush() saves what is still waiting now (before
+  // the tab is rebuilt from storage, and before a run reads the cases).
+  let pending = null;
+  const flush = async () => {
+    const save = pending;
+    pending = null;
+    await save?.();
   };
 
-  const card = (title, actions, input, output) => {
-    const box = el('div', { border: '1px solid #ddd', borderRadius: '6px', padding: '8px', marginBottom: '8px' });
-    const top = el('div', { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' });
-    top.append(el('span', { fontWeight: 'bold', flex: '1' }, { textContent: title }), ...actions);
-    const cols = el('div', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' });
-    cols.append(input, output);
-    box.append(top, cols);
-    return box;
-  };
-  const sectionTitle = (text) => el('div', { color: '#666', fontSize: '12px', fontWeight: 'bold', margin: '4px 0 6px' },
-    { textContent: text });
-
-  // The problem's examples, read-only; copy(sample) adds one as a case of my own.
-  async function problemExamples(copy) {
-    let samples;
+  async function render() {
+    await flush();
+    let samples = [];
+    let problemError = null;
     try {
       samples = await BOJ.problem.samples();
     } catch (e) {
-      const note = el('div', { color: '#b26a00', fontSize: '12px', marginBottom: '8px' },
-        { textContent: `Could not load the problem's examples: ${e.message} ` });
-      note.append(el('a', null, { href: `/problem/${BOJ.problem.id}`, target: '_blank', textContent: 'Open the problem page' }));
-      return [note];
+      problemError = e.message;
     }
-    if (!samples.length) return [];
-    return [
-      sectionTitle(`Problem examples (${samples.length} · read-only)`),
-      ...samples.map((sample, i) => card(`Example ${i + 1}`, [smallButton('Copy to edit', () => copy(sample))],
-        column('Input', area(sample.input, '')), column('Output', area(sample.output, '')))),
-      sectionTitle('My examples'),
-    ];
-  }
-
-  // Rebuilds the panel from storage; returns the scrolling list of cards.
-  async function renderEditor() {
     const tests = await store.load();
-    if (!tests.length) tests.push({ input: '', output: '' });
-    // Adds a case (blank, or a copy) at the end, scrolls to it and focuses its input.
-    const addCase = (test) => {
-      // Fill the one blank card an empty list starts with instead of adding another.
-      const blank = tests.length === 1 && !store.filled(tests).length;
-      if (blank) tests[0] = test;
-      else tests.push(test);
-      store.save(tests).then(() => {
-        updateCount(tests);
-        return renderEditor();
-      }).then((newList) => {
-        newList.scrollTop = newList.scrollHeight;
-        newList.querySelectorAll('textarea:not([readonly])')[tests.length * 2 - 2]?.focus();
-      });
+
+    const items = [
+      ...samples.map((s, i) => ({ kind: 'example', index: i, label: `Case ${i + 1}` })),
+      ...tests.map((t, i) => ({ kind: 'case', index: i, label: `Case ${samples.length + i + 1}` })),
+    ];
+    let at = items.findIndex((it) => it.kind === selected?.kind && it.index === selected?.index);
+    if (at < 0) at = 0;
+    selected = items[at] ?? null;
+    const select = async (i) => {
+      await flush();
+      selected = items[i];
+      render();
     };
 
-    let saveTimer = null;
-    const persist = () => {
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => store.save(tests).then(() => updateCount(tests)), 300);
-    };
-
-    const head = el('div', { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' });
-    head.append(
-      el('strong', null, { textContent: 'My examples' }),
-      el('span', { color: '#888', fontSize: '12px', flex: '1' },
-        { textContent: 'Saved as you type · leave the expected output empty to just see the output' }),
-      smallButton('✕', closeEditor),
-    );
-
-    const list = el('div', { flex: '1', overflowY: 'auto', minHeight: '0' });
-    list.append(...await problemExamples((sample) => addCase({ input: sample.input, output: sample.output })));
-    tests.forEach((test, i) => {
-      list.append(card(`My example ${i + 1}`, [
-        smallButton('Delete', () => {
-          tests.splice(i, 1);
-          store.save(tests).then(() => {
-            updateCount(tests);
-            renderEditor();
-          });
-        }),
-      ],
-      column('Input', area(test.input, 'Input data', (v) => { test.input = v; persist(); })),
-      column('Expected output (optional)', area(test.output, 'Empty: just show the output', (v) => { test.output = v; persist(); }))));
+    const save = (then) => store.save(tests).then(() => {
+      updateCount(tests);
+      then?.();
     });
+    // Add a case (blank or a copy) and show it, with the cursor in its input.
+    const addCase = (test) => {
+      tests.push(test);
+      selected = { kind: 'case', index: tests.length - 1 };
+      save(() => render().then(() => tab.content.querySelector('textarea:not([readonly])')?.focus({ preventScroll: true })));
+    };
+    const removeCase = (i) => {
+      tests.splice(i, 1);
+      if (selected?.kind === 'case' && selected.index >= i) selected = { kind: 'case', index: Math.max(0, selected.index - 1) };
+      save(() => render());
+    };
 
-    const foot = el('div', { display: 'flex', gap: '8px', marginTop: '8px' });
-    foot.append(
-      smallButton('+ Add example', () => addCase({ input: '', output: '' })),
-      smallButton(`Run examples (${BOJ.toolbar.mod}')`, () => {
-        clearTimeout(saveTimer);
-        store.save(tests).then(() => {
-          closeEditor();
-          BOJ.exampleRun.start(); // example-run.js, loaded after this file
-        });
-      }),
-    );
-    editor.replaceChildren(head, list, foot);
-    return list;
+    const plus = el('button', {
+      padding: '2px 10px', border: 'none', background: 'none', cursor: 'pointer', color: '#888', font: '18px/1 sans-serif',
+    }, { textContent: '+', title: 'Add a case of your own', onclick: () => addCase({ input: '', output: '' }) });
+    const row = chips(items.map((it) => (it.kind === 'case' ? { label: it.label, onRemove: () => removeCase(it.index) } : { label: it.label })),
+      at, select, [plus]);
+
+    const parts = [row];
+    if (problemError) {
+      const warn = note(`Could not load the problem's examples: ${problemError} `, '#b26a00');
+      warn.append(el('a', null, { href: `/problem/${BOJ.problem.id}`, target: '_blank', textContent: 'Open the problem page' }));
+      warn.style.marginBottom = '8px';
+      parts.push(warn);
+    }
+
+    if (!selected) {
+      parts.push(note('No examples yet. Press + to add one.'));
+    } else if (selected.kind === 'example') {
+      const sample = samples[selected.index];
+      parts.push(
+        field('Input', area(sample.input, '')),
+        field('Output', area(sample.output, '')),
+        note('The problem\'s example (read-only)'),
+      );
+    } else {
+      const test = tests[selected.index];
+      let timer = null;
+      const persist = () => {
+        clearTimeout(timer);
+        pending = () => {
+          clearTimeout(timer);
+          return save();
+        };
+        timer = setTimeout(flush, 300);
+      };
+      parts.push(
+        field('Input', area(test.input, 'Input data', (v) => { test.input = v; persist(); })),
+        field('Expected output (optional)', area(test.output, 'Empty: just show the output', (v) => { test.output = v; persist(); })),
+        note('Saved as you type · runs together with the problem\'s examples'),
+      );
+    }
+    tab.content.replaceChildren(...parts);
   }
 
-  addTests.onclick = async () => {
-    if (editorOpen()) {
-      closeEditor();
-      return;
-    }
-    await renderEditor();
-    editor.style.display = 'flex';
-    // Focus my first case without scrolling the problem's examples out of view.
-    editor.querySelector('textarea:not([readonly])')?.focus({ preventScroll: true });
-  };
-  BOJ.dom.closeOnEscape(editorOpen, closeEditor);
+  // Open from the start, so the examples are in view with the page. (Last: render() uses
+  // everything above.)
+  frame.open('examples');
+
+  return { flush };
 })();

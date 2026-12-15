@@ -28,10 +28,11 @@ src/
   core/                      shared by the submit page's features
     dom.js                     DOM helpers, the BOJ namespace
     page-bridge.js             events exchanged with the page world
-    editor.page.js             the page's editor: read, write, jump to a line
+    editor.page.js             the page's editor: read, write, jump to a line, cursor, compiler marks
     language.js                the selected submit language → runtime
     toolbar.js                 the button row at the bottom right, shortcuts
-    result-box.js              result box
+    editor-frame.js            around the editor: Run, the card (header, status line), the bottom panel (tabs)
+    result-box.js              the Result tab
     toast.js                   notices
   features/
     problem/                 the problem panel on the submit page
@@ -40,22 +41,24 @@ src/
       save-on-visit.js         problem page: stores the problem when it is opened
       panel.js                 the panel              + language-switch.js (Korean / English)
       mathjax.page.js          typesets formulas with the page's MathJax
-    check-run/               Check syntax, Run examples   (uses problem for the examples)
-      code-job.js              shared flow of the two buttons
-      syntax-check.js          Check syntax           + diagnostics.js (compiler output)
-      example-run.js           Run examples, verdicts + run-report.js (showing results)
-      custom-tests.js          your own examples      + custom-tests-editor.js (the editing window)
+    check-run/               Run   (uses problem for the examples)
+      code-job.js              running a job with the editor's code
+      diagnostics.js           compiler output, marks in the editor
+      example-run.js           Run, verdicts + run-report.js (showing results)
+      custom-tests.js          your own examples      + custom-tests-editor.js (the Testcase tab, one case at a time)
     drafts/                  saved code per problem   (uses problem, templates)
       draft-store.js           storage                + draft-menu.js (list and preview)
       drafts.js                restore on open, autosave, run snapshots
     templates/               starting code per language
       templates.js             defaults and loading (also used by the settings)
-      code-template.js         Template button
-    autocomplete/            (its button sits next to the Template button)
+      code-template.js         template button (icon above the editor)
+    autocomplete/            (its ● Auto button sits above the editor)
       autocomplete.js          forwards completion requests, on/off button
       list.page.js             the completion list in the editor
     comment-toggle/
       comment-toggle.page.js   ⌘/ in the editor
+    shortcuts/
+      shortcuts-help.js        keyboard button: the window listing every shortcut
     workbook/                Workbooks window (every page): workbook names per group, shortcuts
       store.js, groups.js      storage, the list of groups
       shortcuts.js             workbooks added by hand
@@ -82,7 +85,7 @@ src/
       complete.js              completion (types followed from class data and the source)
       shims/                   replacement classes: I/O, Scanner, formatting
   background/                service worker: forwards requests to the offscreen document
-  options/                   settings popup (dark mode, autocomplete, templates)
+  options/                   settings popup (dark mode, templates)
 test/
   run.mjs                    end-to-end tests (headless Chromium + fake BOJ pages)
   cases/<name>/              examples (N.in, N.out) and solutions per kind of problem
