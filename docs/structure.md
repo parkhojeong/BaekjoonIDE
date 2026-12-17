@@ -53,6 +53,7 @@ src/
       notes.js                 the tab: the sketch above a text box
       sketch.html, sketch-frame.js  the sketch: Excalidraw in an extension page, in an iframe ("sketch:<problem id>")
       notes-store.js           the text's storage ("notes:<problem id>")
+    font-size/               A− / A+ in the card's header: the editor's font size ("editorFontSize")
     timer/                   the timer on the right of the row with Run and 제출 ("timer:<problem id>")
     submit-form/             BOJ's own submit form
       layout.js                a shorter problem menu; beside the panel, no label column or fixed width

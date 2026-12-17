@@ -75,6 +75,7 @@
         "src/features/autocomplete/autocomplete.js",
         "src/features/shortcuts/shortcuts-help.js",
         "src/features/timer/timer.js",
+        "src/features/font-size/font-size.js",
         "src/features/submit-form/layout.js",
         "src/features/submit-form/code-open.js"
       ]

@@ -64,12 +64,13 @@ export default () => [
       if (Math.abs(resetWidth - viewport * 0.45) > 3)
         throw new Error(`a double click must put the width back: ${await evaluate(widths)}`);
 
-      // Left to right as shown (CSS order): Run above the card; Auto, then the three icons in its header.
+      // Left to right as shown (CSS order): Run above the card; Auto, then A− / A+ and the three icons in its header.
       const shown =
         await evaluate(`[...document.querySelectorAll('#boj-editor-actions button, #boj-panel-code-buttons button')].filter((b) => b.offsetParent)
       .map((b) => [b, b.getBoundingClientRect()]).sort(([, p], [, q]) => (p.bottom <= q.top ? -1 : q.bottom <= p.top ? 1 : p.left - q.left)).map(([b]) => b)
       .map((b) => b.textContent.trim() || b.title.split(/[:(]/)[0].trim()).join(' | ')`);
-      const wanted = /^Run the examples \| 제출 \| Start \| ●Auto \| Template \| Drafts( \d+)? \| Keyboard shortcuts$/;
+      const wanted =
+        /^Run the examples \| 제출 \| Start \| ●Auto \| A− \| A\+ \| Template \| Drafts( \d+)? \| Keyboard shortcuts$/;
       if (!wanted.test(shown)) throw new Error(`unexpected buttons: ${shown}`);
 
       await evaluate(`${CM}.setValue('int main() {\\n  int x = ;\\n}\\n'); ${CM}.setCursor({ line: 1, ch: 3 })`);
