@@ -82,6 +82,12 @@
       document.dispatchEvent(new CustomEvent('boj-panel-cursor', { detail: { line: line + 1, col: ch + 1 } }));
     };
     cm.on('cursorActivity', reportCursor);
+
+    // Tab on a selection indents its lines, as Shift-Tab takes the indent off: BOJ's own Tab
+    // types spaces in place of the selection, deleting it. With nothing selected, BOJ's Tab.
+    // Below the keymaps added later (the completion list's Tab comes first).
+    const pass = window.CodeMirror?.Pass ?? cm.constructor.Pass;
+    cm.addKeyMap({ Tab: (c) => (c.somethingSelected() ? c.indentSelection('add') : pass) }, true);
     reportCursor();
   })();
 })();

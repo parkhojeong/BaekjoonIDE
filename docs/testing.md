@@ -15,6 +15,7 @@ node test/run.mjs timer      # the problem timer
 node test/run.mjs code-open  # the 소스 코드 공개 dropdown, the form beside the panel
 node test/run.mjs editor-height  # dragging the status line resizes the editor
 node test/run.mjs font-size  # A− / A+: the editor's font size
+node test/run.mjs indent     # Tab / Shift-Tab on a selection
 node test/run.mjs cleanup    # closing every window lets go of the runtimes
 ```
 

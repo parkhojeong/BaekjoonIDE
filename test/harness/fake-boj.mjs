@@ -42,7 +42,9 @@ ${['1000번', '제출', '맞힌 사람', '채점 현황', '내 제출', '질문 
 </div>
 <script>${vendored('codemirror.js')}</script>
 <script>${vendored('clike.js')}</script>
-<script>CodeMirror.fromTextArea(document.getElementById('source'), { mode: 'text/x-c++src', lineNumbers: true, indentUnit: 4 });</script>
+<script>CodeMirror.fromTextArea(document.getElementById('source'), { mode: 'text/x-c++src', lineNumbers: true, indentUnit: 4,
+  // As on BOJ (thought to be): Tab types spaces in place of the selection.
+  extraKeys: { Tab: (cm) => cm.replaceSelection(' '.repeat(cm.getOption('indentUnit'))) } });</script>
 </body></html>`;
 
 const problemPage = (c) => `<!doctype html><html><head><meta charset="utf-8"></head><body>

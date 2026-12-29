@@ -29,6 +29,7 @@ import timer from './suites/timer.mjs';
 import codeOpen from './suites/code-open.mjs';
 import editorHeight from './suites/editor-height.mjs';
 import fontSize from './suites/font-size.mjs';
+import indent from './suites/indent.mjs';
 import cleanup from './suites/cleanup.mjs';
 
 // In this order; cleanup last (it closes the windows).
@@ -45,6 +46,7 @@ const SUITES = [
   codeOpen,
   editorHeight,
   fontSize,
+  indent,
   cleanup,
 ];
 
