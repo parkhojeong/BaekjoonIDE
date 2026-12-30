@@ -1,11 +1,13 @@
-// 📚 Workbooks window (every BOJ page): per group, the names of that group's workbooks, each a
-// link to its page. Only the group's workbook list page is read, never the workbooks.
+// 📚 Workbooks window (every BOJ page): per group, the names of that group's workbooks and
+// practices, each a link to its page. Only the group's list pages are read, never the
+// workbooks or practices themselves.
 // This file: its chrome.storage.local access, and fetching the BOJ pages it reads. Keys
 // used by the workbook modules:
 //   "groups"     = { [gid]: { gid, name, addedAt } }                          (groups.js)
-//   "groupCache" = { [gid]: { at, workbooks: [{ href, title }], groupName } } (sources.js)
+//   "groupCache" = { [gid]: { at, items: [{ href, title }], groupName } }     (sources.js)
+//   "practiceCache" = the same, for the groups' practices                     (sources.js)
 //   "shortcuts"  = { [href]: { href, title, addedAt } }                     (shortcuts.js)
-//   "collapsed"  = { [section key]: true }                                    (widgets.js)
+//   "collapsed"  = { [section key]: true | false }                            (widgets.js)
 BOJ.workbook = (() => {
   // Opening the window can need several pages at once (one per group). BOJ answers
   // bursts with empty pages, so they go one at a time, at least GAP_MS apart, and a page

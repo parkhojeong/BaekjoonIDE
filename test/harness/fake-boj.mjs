@@ -1,7 +1,7 @@
 // The fake BOJ pages the browser is given instead of acmicpc.net:
 //   /submit/<n>, /problem/<n>   the n-th case (from 1000); 999: no examples; 998: the warm case
 //   /status                     my submissions (채점 현황); a test can queue verdicts (statusQueue)
-//   /group/workbook/7, /workbook/view/1152, /workbook/top   for the workbook tests
+//   /group/workbook/7, /group/practice/7, /workbook/view/1152, /workbook/top   for the workbook tests
 import { join } from 'node:path';
 import { LANGUAGES, ROOT, WARM_DIR, read } from './common.mjs';
 
@@ -65,6 +65,11 @@ const GROUP_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Grou
 <div class="container"><div class="page-header"><h1>Test group</h1></div>
 <table><tr><td><a href="/group/workbook/view/7/101">Week 1 implementation</a></td></tr>
 <tr><td><a href="/group/workbook/view/7/102">Week 2 graphs</a></td></tr></table></div></body></html>`;
+// A group's practice list page (연습), for the workbook/practices test.
+const PRACTICE_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Group</title></head><body>
+<div class="container"><div class="page-header"><h1>Test group</h1></div>
+<table><tr><td><a href="/group/practice/view/7/301">Mock test 2</a></td><td>2026-12-28</td></tr>
+<tr><td><a href="/group/practice/view/7/300">Mock test 1</a></td><td>2026-12-21</td></tr></table></div></body></html>`;
 // A public workbook's page (the heading as BOJ writes it), for the workbook/shortcut test.
 const WORKBOOK_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Workbook: Past exams (baekjoon)</title></head><body>
 <div class="container"><div class="page-header"><h1><span>Past exams</span><span class="problem-label"></span></h1></div>
@@ -107,6 +112,7 @@ ${row}${statusRow(777, 'result-wa', '#dd4124', '틀렸습니다', '', '')}</tbod
     const path = new URL(url).pathname;
     requested.push(path);
     if (path === '/group/workbook/7') return GROUP_PAGE;
+    if (path === '/group/practice/7') return PRACTICE_PAGE;
     if (path === '/workbook/view/1152') return WORKBOOK_PAGE;
     if (path === '/status') return statusPage();
     if (path === '/workbook/top') return '<!doctype html><html><body><h1>Workbooks</h1></body></html>';

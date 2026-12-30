@@ -56,12 +56,13 @@ BOJ.workbook.widgets = (() => {
     );
 
   // Section = clickable header (▾ open / ▸ folded) + content. Folded state is remembered
-  // per section in chrome.storage.local "collapsed" = { [key]: true }.
+  // per section in chrome.storage.local "collapsed" = { [key]: true | false }; until then a
+  // section is open, or folded with { folded: true }.
   let collapsed = {};
   const loadCollapsed = async () => {
     collapsed = await get('collapsed', {});
   };
-  function section(key, text, actions, onFirstOpen) {
+  function section(key, text, actions, onFirstOpen, { folded: foldedFirst = false } = {}) {
     const head = el(
       'div',
       {
@@ -83,7 +84,7 @@ BOJ.workbook.widgets = (() => {
     const content = el('div');
     let opened = false;
     const apply = () => {
-      const folded = !!collapsed[key];
+      const folded = collapsed[key] ?? foldedFirst;
       arrow.textContent = folded ? '▸' : '▾';
       content.style.display = folded ? 'none' : '';
       if (!folded && !opened) {
@@ -93,8 +94,9 @@ BOJ.workbook.widgets = (() => {
     };
     head.onclick = async (e) => {
       if (e.target.closest('button')) return; // ↻ / ✕
-      collapsed = { ...(await get('collapsed', {})), [key]: !collapsed[key] };
-      if (!collapsed[key]) delete collapsed[key];
+      const folded = !(collapsed[key] ?? foldedFirst);
+      collapsed = { ...(await get('collapsed', {})), [key]: folded };
+      if (folded === foldedFirst) delete collapsed[key];
       await set('collapsed', collapsed);
       apply();
     };

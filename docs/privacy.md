@@ -16,14 +16,14 @@ Everything is kept inside your browser, in the extension's storage.
 | A problem's timer (its length and end) | the timer | this device |
 | How far judging got for your recent submissions (submission number and percent, the last 100) | the Submissions tab | this device |
 | The text of recently viewed problems (up to 100) | showing the problem on the submit page | this device |
-| Group names and numbers, the names of group workbooks, workbook shortcuts | the Workbooks window | this device |
+| Group names and numbers, the names of group workbooks and practices, workbook shortcuts | the Workbooks window | this device |
 | Settings (dark mode, autocomplete on/off, code templates) | keeping your settings | Chrome's sync storage (`chrome.storage.sync`) |
 
 If Chrome sync is on, Chrome syncs the settings through your Google account. That is a feature of Chrome; the developer has no access to it.
 
 ## Network requests
 
-- The only requests the extension makes are to acmicpc.net itself, the site you are looking at (a problem's page, your submissions to it on the status page, a group's workbook list page). They are made with your existing session. To ask for your own submissions, the extension reads your BOJ username from the page's top bar and puts it in that request; it does not store it, and it does not read or store your password or cookies.
+- The only requests the extension makes are to acmicpc.net itself, the site you are looking at (a problem's page, your submissions to it on the status page, a group's workbook or practice list page). They are made with your existing session. To ask for your own submissions, the extension reads your BOJ username from the page's top bar and puts it in that request; it does not store it, and it does not read or store your password or cookies.
 - Running examples and autocomplete are done inside the browser by the compilers and interpreters bundled with the extension (WebAssembly). Your code never leaves the device.
 - No analytics, ads or tracking. No code is downloaded from outside and run.
 

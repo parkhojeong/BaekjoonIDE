@@ -1,5 +1,5 @@
-// 📚 button and window: the workbooks kept as shortcuts, then one foldable section per
-// group listing its workbooks' names.
+// 📚 button and window: the workbooks kept as shortcuts, then per group two foldable
+// sections: its workbooks' names and its practices' names (연습).
 // On the submit page the button joins the toolbar row; elsewhere it floats bottom-right.
 (() => {
   const { el, BUTTON_STYLE, ago } = BOJ.dom;
@@ -55,46 +55,61 @@
     panel.style.display = 'none';
   };
 
-  // One group: its workbook list is read when its section is open (fetched only if not
-  // stored yet, or on ↻); `age` says when the shown copy was fetched.
-  function groupSection(g) {
+  // One of a group's lists, read when its section is open (fetched only if not stored yet or
+  // too old, or on ↻); `age` says when the shown copy was fetched.
+  //   workbook: 👥 <group>, open at first
+  //   practice: 🏁 <group> · 연습, folded at first (nothing is asked of BOJ until it is opened)
+  const LISTS = {
+    workbook: {
+      title: (name) => `👥 ${name}`,
+      key: (gid) => `group:${gid}`,
+      page: (gid) => `/group/workbook/${gid}`,
+      open: "Open the group's workbook page",
+      empty: 'No workbooks, or you cannot see them (are you a member of the group?)',
+      folded: false,
+    },
+    practice: {
+      title: (name) => `🏁 ${name} · 연습`,
+      key: (gid) => `practice:${gid}`,
+      page: (gid) => `/group/practice/${gid}`,
+      open: "Open the group's practice page",
+      empty: 'No practices, or you cannot see them (are you a member of the group?)',
+      folded: true,
+    },
+  };
+
+  function groupSection(g, kind) {
+    const list = LISTS[kind];
     let sec;
     const age = el('span', { color: '#aaa', fontSize: '11px', fontWeight: 'normal', whiteSpace: 'nowrap' });
     const load = (forceLoad) => {
       sec.content.replaceChildren(note('Loading…'));
       sources
-        .groupWorkbooks(g.gid, forceLoad)
-        .then(({ workbooks, groupName, at, page }) => {
+        .groupList(kind, g.gid, forceLoad)
+        .then(({ items, groupName, at, page }) => {
           age.textContent = ago(at);
           age.title = `List loaded ${ago(at)} · ↻ reloads it`;
           if (groupName && groupName !== g.name) {
-            sec.title.textContent = `👥 ${groupName}`;
+            sec.title.textContent = list.title(groupName);
             groups.rename(g.gid, groupName);
           }
           sec.content.replaceChildren(
-            ...(workbooks.length
-              ? workbooks.map((w) => linkRow(w.href, w.title))
-              : [
-                  note('No workbooks, or you cannot see them (are you a member of the group?)'),
-                  ...(page ? [note(`BOJ sent: ${page}`, '#999')] : []),
-                ]),
+            ...(items.length
+              ? items.map((w) => linkRow(w.href, w.title))
+              : [note(list.empty), ...(page ? [note(`BOJ sent: ${page}`, '#999')] : [])]),
           );
         })
         .catch((e) => {
           sec.content.replaceChildren(note(`Could not load: ${e.message}`, '#c62828'));
         });
     };
-    sec = section(
-      `group:${g.gid}`,
-      `👥 ${g.name}`,
-      [
-        age,
-        openLink(`/group/workbook/${g.gid}`, "Open the group's workbook page"),
-        smallButton('↻', 'Reload', () => load(true)),
-        smallButton('✕', 'Remove from the list', () => groups.remove(g.gid).then(() => render())),
-      ],
-      () => queueMicrotask(() => load(false)),
-    );
+    const actions = [age, openLink(list.page(g.gid), list.open), smallButton('↻', 'Reload', () => load(true))];
+    // ✕ on the group's first section removes the whole group.
+    if (kind === 'workbook')
+      actions.push(smallButton('✕', 'Remove from the list', () => groups.remove(g.gid).then(() => render())));
+    sec = section(list.key(g.gid), list.title(g.name), actions, () => queueMicrotask(() => load(false)), {
+      folded: list.folded,
+    });
     return sec;
   }
 
@@ -160,8 +175,10 @@
       nodes.push(empty.head, empty.content);
     }
     for (const g of groupList) {
-      const sec = groupSection(g);
-      nodes.push(sec.head, sec.content);
+      for (const kind of ['workbook', 'practice']) {
+        const sec = groupSection(g, kind);
+        nodes.push(sec.head, sec.content);
+      }
     }
     body.replaceChildren(...nodes);
   }

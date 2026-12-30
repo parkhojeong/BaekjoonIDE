@@ -28,6 +28,44 @@ export default () => [
         throw new Error(`only the group's list page may be requested: ${fake.requested.join(', ')}`);
     },
   },
+  // A group's practices (연습): a section of their own, folded at first (BOJ is not asked);
+  // opened, the names are read off the group's practice list page, and it stays open.
+  {
+    name: 'workbook/practices',
+    async run({ navigate, until, evaluate, fake }) {
+      const HEAD = `[...document.querySelectorAll('.boj-wb-title')].find((t) => t.textContent.includes('연습'))`;
+      const LINKS = `[...document.querySelectorAll('a[href*="/group/practice/view/"]')]`;
+      const openWindow = async () => {
+        await navigate('https://www.acmicpc.net/group/workbook/7');
+        if (!(await until(TOGGLE, 15000))) throw new Error('the 📚 문제집 button is missing');
+        await sleep(300);
+        fake.requested.length = 0;
+        await evaluate(`${TOGGLE}.click()`);
+        if (!(await until(`!!${HEAD}`, 5000))) throw new Error('the group must have a 연습 section');
+      };
+      await openWindow();
+      if ((await evaluate(`${HEAD}.textContent`)) !== '🏁 Test group · 연습')
+        throw new Error(`the section's title: ${await evaluate(`${HEAD}.textContent`)}`);
+      await sleep(800);
+      if ((await evaluate(`${LINKS}.length`)) !== 0 || fake.requested.includes('/group/practice/7'))
+        throw new Error('folded at first: no practices read');
+
+      await evaluate(`${HEAD}.click()`);
+      if (!(await until(`${LINKS}.length === 2`, 15000))) throw new Error('opened, it must list the two practices');
+      const names = await evaluate(`${LINKS}.map((a) => a.textContent + ' ' + a.getAttribute('href')).join(' | ')`);
+      if (names !== 'Mock test 2 /group/practice/view/7/301 | Mock test 1 /group/practice/view/7/300')
+        throw new Error(`wrong names or links: ${names}`);
+      if (fake.requested.filter((p) => p.startsWith('/group/practice')).join() !== '/group/practice/7')
+        throw new Error(`only the practice list page may be read: ${fake.requested.join(', ')}`);
+
+      // Next time: open from the start, from the stored copy.
+      await openWindow();
+      if (!(await until(`${LINKS}.length === 2`, 5000))) throw new Error('it must stay open with the practices');
+      await sleep(800);
+      if (fake.requested.includes('/group/practice/7')) throw new Error('a fresh stored copy must not be read again');
+      await evaluate(`${HEAD}.click()`); // fold it again for the other tests
+    },
+  },
   // A workbook's own page can be kept as a shortcut, apart from the groups.
   {
     name: 'workbook/shortcut',

@@ -76,10 +76,10 @@ src/
       comment-toggle.page.js   ⌘/ in the editor
     shortcuts/
       shortcuts-help.js        keyboard button: the window listing every shortcut
-    workbook/                Workbooks window (every page): workbook names per group, shortcuts
+    workbook/                Workbooks window (every page): workbook and practice names per group, shortcuts
       store.js, groups.js      storage, the list of groups
       shortcuts.js             workbooks added by hand
-      sources.js               reads a group's workbook list page
+      sources.js               reads a group's workbook or practice list page
       widgets.js, panel.js     the window
     dark-mode/
       dark-mode.js             dark mode (every page)
