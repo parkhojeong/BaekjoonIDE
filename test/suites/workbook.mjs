@@ -24,46 +24,56 @@ export default () => [
       if (!(await evaluate(`document.body.innerText.includes('Test group')`)))
         throw new Error('the group name must be shown');
       await sleep(1500);
-      if (fake.requested.join() !== '/group/workbook/7')
-        throw new Error(`only the group's list page may be requested: ${fake.requested.join(', ')}`);
+      if ([...fake.requested].sort().join() !== '/group/practice/7,/group/workbook/7')
+        throw new Error(`only the group's list pages may be requested: ${fake.requested.join(', ')}`);
     },
   },
-  // A group's practices (연습): a section of their own, folded at first (BOJ is not asked);
-  // opened, the names are read off the group's practice list page, and it stays open.
+  // A group's practices (연습): in its section after its workbooks and a "--" line, marked
+  // "(연습)", read off its practice list page (kept for an hour). A group without any: no line.
   {
     name: 'workbook/practices',
-    async run({ navigate, until, evaluate, fake }) {
-      const HEAD = `[...document.querySelectorAll('.boj-wb-title')].find((t) => t.textContent.includes('연습'))`;
-      const LINKS = `[...document.querySelectorAll('a[href*="/group/practice/view/"]')]`;
+    async run({ navigate, until, evaluate, fake, shot }) {
+      // A group section's rows, as text: its header's title, then each line of its content.
+      const ROWS = (name) =>
+        `(() => { const head = [...document.querySelectorAll('.boj-wb-title')].find((t) => t.textContent.includes(${JSON.stringify(name)}))?.parentElement;
+          return head ? [...head.nextElementSibling.querySelectorAll('a, .boj-wb-practices > div:first-child')].map((n) => n.textContent).join(' | ') : null; })()`;
       const openWindow = async () => {
         await navigate('https://www.acmicpc.net/group/workbook/7');
         if (!(await until(TOGGLE, 15000))) throw new Error('the 📚 문제집 button is missing');
         await sleep(300);
         fake.requested.length = 0;
         await evaluate(`${TOGGLE}.click()`);
-        if (!(await until(`!!${HEAD}`, 5000))) throw new Error('the group must have a 연습 section');
       };
+      const WANTED = 'Week 1 implementation | Week 2 graphs | -- | Mock test 2 (연습) | Mock test 1 (연습)';
       await openWindow();
-      if ((await evaluate(`${HEAD}.textContent`)) !== '🏁 Test group · 연습')
-        throw new Error(`the section's title: ${await evaluate(`${HEAD}.textContent`)}`);
-      await sleep(800);
-      if ((await evaluate(`${LINKS}.length`)) !== 0 || fake.requested.includes('/group/practice/7'))
-        throw new Error('folded at first: no practices read');
+      if (!(await until(`${ROWS('Test group')} === ${JSON.stringify(WANTED)}`, 15000)))
+        throw new Error(`workbooks, --, then the practices: ${await evaluate(ROWS('Test group'))}`);
+      const href = await evaluate(`document.querySelector('a[href*="/group/practice/view/"]').getAttribute('href')`);
+      if (href !== '/group/practice/view/7/301') throw new Error(`a practice must link to its page: ${href}`);
 
-      await evaluate(`${HEAD}.click()`);
-      if (!(await until(`${LINKS}.length === 2`, 15000))) throw new Error('opened, it must list the two practices');
-      const names = await evaluate(`${LINKS}.map((a) => a.textContent + ' ' + a.getAttribute('href')).join(' | ')`);
-      if (names !== 'Mock test 2 /group/practice/view/7/301 | Mock test 1 /group/practice/view/7/300')
-        throw new Error(`wrong names or links: ${names}`);
-      if (fake.requested.filter((p) => p.startsWith('/group/practice')).join() !== '/group/practice/7')
-        throw new Error(`only the practice list page may be read: ${fake.requested.join(', ')}`);
+      // Group 8, which has no practices: no line.
+      await evaluate(
+        `(() => { const i = document.querySelector('input[placeholder^="Group number"]'); i.value = '8'; i.form.requestSubmit(); })()`,
+      );
+      if (!(await until(`${ROWS('Group 8')} !== null`, 5000))) throw new Error('group 8 must be added');
+      await sleep(1500);
+      if (!fake.requested.includes('/group/practice/8')) throw new Error("group 8's practices must have been read");
+      if ((await evaluate(ROWS('Group 8'))) !== '')
+        throw new Error(`no practices, no line: ${await evaluate(ROWS('Group 8'))}`);
+      await shot('workbook');
 
-      // Next time: open from the start, from the stored copy.
+      // Next time: from the stored copies (the empty list kept too).
       await openWindow();
-      if (!(await until(`${LINKS}.length === 2`, 5000))) throw new Error('it must stay open with the practices');
-      await sleep(800);
-      if (fake.requested.includes('/group/practice/7')) throw new Error('a fresh stored copy must not be read again');
-      await evaluate(`${HEAD}.click()`); // fold it again for the other tests
+      if (!(await until(`${ROWS('Test group')} === ${JSON.stringify(WANTED)}`, 5000)))
+        throw new Error('the practices must show again');
+      await sleep(1000);
+      const read = fake.requested.filter((p) => p.startsWith('/group/practice'));
+      if (read.length) throw new Error(`stored lists under an hour old must not be read again: ${read.join(', ')}`);
+
+      await evaluate(
+        `[...document.querySelectorAll('.boj-wb-title')].find((t) => t.textContent.includes('Group 8')).parentElement.querySelector('button[title="Remove from the list"]').click()`,
+      );
+      if (!(await until(`${ROWS('Group 8')} === null`, 5000))) throw new Error('group 8 must be removed');
     },
   },
   // A workbook's own page can be kept as a shortcut, apart from the groups.

@@ -7,7 +7,7 @@
 //   "groupCache" = { [gid]: { at, items: [{ href, title }], groupName } }     (sources.js)
 //   "practiceCache" = the same, for the groups' practices                     (sources.js)
 //   "shortcuts"  = { [href]: { href, title, addedAt } }                     (shortcuts.js)
-//   "collapsed"  = { [section key]: true | false }                            (widgets.js)
+//   "collapsed"  = { [section key]: true }                                    (widgets.js)
 BOJ.workbook = (() => {
   // Opening the window can need several pages at once (one per group). BOJ answers
   // bursts with empty pages, so they go one at a time, at least GAP_MS apart, and a page

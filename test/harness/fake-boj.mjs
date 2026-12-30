@@ -113,6 +113,8 @@ ${row}${statusRow(777, 'result-wa', '#dd4124', '틀렸습니다', '', '')}</tbod
     requested.push(path);
     if (path === '/group/workbook/7') return GROUP_PAGE;
     if (path === '/group/practice/7') return PRACTICE_PAGE;
+    // Group 8 has no practices.
+    if (path === '/group/practice/8') return PRACTICE_PAGE.replace(/<table>[\s\S]*<\/table>/, '<table></table>');
     if (path === '/workbook/view/1152') return WORKBOOK_PAGE;
     if (path === '/status') return statusPage();
     if (path === '/workbook/top') return '<!doctype html><html><body><h1>Workbooks</h1></body></html>';
